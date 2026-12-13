@@ -176,8 +176,35 @@ async function Workspace({
   const ctx = { tab, version: config.config_id };
   const admin = user.role_name === "Admin";
   if (tab === "riset") {
-    const { rows, weights } = await researchData(db, criteria, config);
-    return <Research admin={admin} rows={rows} weights={weights} />;
+    const { rows, weights, drafts } = await researchData(db, criteria, config);
+    const migration = admin
+      ? [
+          [...csvHeader(criteria), "mode"],
+          ...drafts.map((d, i) => [
+            d.supplier_code,
+            d.supplier_name,
+            d.coffee_type,
+            d.address ?? "",
+            d.phone ?? "",
+            rows[i].url ?? d.source_url ?? "",
+            ...criteria.map((c) => d.values[c.criterion_code] ?? ""),
+            d.notes
+              .slice("[Riset CSV] ".length)
+              .split("\n")
+              .slice(1)
+              .join("\n"),
+            "riset",
+          ]),
+        ]
+      : null;
+    return (
+      <Research
+        admin={admin}
+        rows={rows}
+        weights={weights}
+        migration={migration}
+      />
+    );
   }
   if (tab === "wp")
     return <Ranking ctx={ctx} criteria={criteria} config={config} />;

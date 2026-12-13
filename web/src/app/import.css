@@ -154,6 +154,26 @@
 .market-data {
   animation: arrive 0.3s var(--ease);
 }
+.market .interview {
+  margin: 0 0 18px;
+}
+.market-data .evidence {
+  padding: 0;
+  margin: 4px 0 0;
+  border: 0;
+  background: none;
+}
+.market-data .evidence summary {
+  padding: 0;
+  font-size: 13px;
+  color: var(--accent);
+  min-height: 26px;
+}
+.market-data .evidence p {
+  white-space: normal;
+  width: min(300px, 62vw);
+  font-size: 14px;
+}
 .market-data :is(th, td):first-child {
   min-width: 50px;
 }

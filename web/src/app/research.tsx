@@ -17,13 +17,16 @@ export function Research({
   rows,
   weights,
   admin,
-}: Report & { admin: boolean }) {
+  migration,
+}: Report & { admin: boolean; migration: (string | number)[][] | null }) {
   const [active, setActive] = useState<string>(coffees[0]);
   const [query, setQuery] = useState("");
   const ranked = rows
     .filter((r) => r.position !== null)
     .sort((a, b) => a.position! - b.position!);
   const gaps = rows.filter((r) => r.position === null);
+  const lower = ranked.filter((r) => r.price! < 120000).length;
+  const upper = ranked.filter((r) => r.price! >= 130000).length;
   const groups = coffees.map((type) => ({
     type,
     items: ranked.filter((r) => r.type === type),
@@ -67,7 +70,16 @@ export function Research({
         <h2>
           {ranked.length} dari {rows.length} penawaran bisa dibandingkan
         </h2>
-        {upload}
+        <div className="line">
+          {migration && (
+            <Export
+              name={`MIGRASI-RISET-${rows.length}`}
+              caption="CSV migrasi"
+              rows={migration}
+            />
+          )}
+          {upload}
+        </div>
       </div>
       <p>
         {weights
@@ -101,6 +113,28 @@ export function Research({
           );
         })}
       </div>
+      {ranked.length > 0 && (
+        <details className="interview">
+          <summary>
+            Harga beli dibandingkan dengan harga jual kedai · {upper} penawaran
+            mulai Rp130.000/kg
+          </summary>
+          <p>
+            Menurut wawancara, kedai menjual kopi sangrai Rp120.000–130.000/kg.
+            Dari {ranked.length} penawaran biji mentah, {lower} di bawah
+            Rp120.000/kg, {ranked.length - lower - upper} mulai Rp120.000 hingga
+            kurang dari Rp130.000/kg, dan {upper} mencapai atau melebihi batas
+            atas.
+          </p>
+          <p>
+            Harga beli masih perlu memperhitungkan susut sangrai, ongkir dan
+            biaya produksi. Periksa ukuran, keseragaman, jamur dan cacat biji.
+            Stok etalase hanya menunjukkan kondisi saat dicatat. Wilayah kirim
+            perlu dikonfirmasi sebagai titik kulakan dari Tjap Barokah,
+            Merjosari.
+          </p>
+        </details>
+      )}
       <section>
         <div className="between">
           <div
@@ -170,6 +204,10 @@ export function Research({
                 <div key={r.code}>
                   {name}
                   <small>{r.code}</small>
+                  <details className="evidence">
+                    <summary>Bukti riset</summary>
+                    <p>{r.notes}</p>
+                  </details>
                 </div>,
                 rupiah(r.price!),
                 `${r.minimum} kg`,

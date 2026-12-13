@@ -67,6 +67,7 @@ export async function researchData(
   });
   return {
     rows,
+    drafts,
     eligible,
     costs,
     weights: weights

@@ -107,6 +107,10 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
+**Pindah perangkat:** unduh [CSV berisi 60 penawaran riset](web/src/riset-60.csv) atau pilih **Admin → Riset harga → CSV migrasi** untuk seluruh draf terkini, termasuk yang tidak terlihat karena filter. Di perangkat tujuan dengan kriteria yang sama: **Impor CSV → pilih berkas → Impor & lihat hasil**. Gunakan CSV migrasi untuk mengembalikan draf serta menghitung kembali WP harga. Nilai yang belum tersedia tetap kosong. Berkas laporan peringkat hanya untuk dibaca.
+
+**Bukti riset:** buka nama toko untuk sumber, atau **Bukti riset** untuk klaim mutu, jumlah petikan ulasan, wilayah pengiriman dan stok etalase per 14 Desember 2026 WIB. Acuan wawancara: harga jual kopi sangrai Rp120.000–130.000/kg. Perbandingan harga belum mencakup penyusutan, pengolahan dan ongkir. Titik awal kulakan: Tjap Barokah, Merjosari. Grade A–C pada dokumen tim tidak dapat langsung dipetakan ke skala C2 1–5; C4 memerlukan bukti kontinuitas pasokan.
+
 **Demo langsung:** jalankan `demo.cmd`, masuk sebagai Admin atau Pimpinan dan buka [Peringkat](docs/ui/peringkat.webp). Saat pertama kali dijalankan pada database demo kosong dengan konfigurasi awal, aplikasi memuat [60 draf katalog Tokopedia](web/src/riset-60.csv) beserta URL dan catatan pengamatan. 12 Arabika dan 38 Robusta memiliki pasangan harga dan minimum pembelian yang sebanding. Peringkat harga memakai C1 dan C5, tanpa label kelayakan. Tidak perlu impor ulang. Set `WM_DEMO_CATALOG=0` sebelum menjalankan demo pertama untuk mulai tanpa katalog.
 
 WP kelayakan diperbarui otomatis saat penilaian atau konfigurasi berubah dan semua kriteria terisi. Setelah impor Admin memenuhi syarat ML, aplikasi menjalankan kedua rasio otomatis. Pelatihan manual di bawah dapat dipakai untuk mengulang. Aktivasi publik tetap memerlukan pemilihan model oleh Admin.
