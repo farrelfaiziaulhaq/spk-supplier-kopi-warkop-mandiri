@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { CoffeeCloud } from "./coffee-cloud";
 import {
   ArrowRight,
-  LogOut,
   ClipboardCheck,
   Leaf,
   SlidersHorizontal,
@@ -9,6 +9,7 @@ import {
 import { configuration, db, latest, session } from "../db";
 import { Feature, labels, Supplier, User, validValue } from "../domain";
 import { Button, Export, Predict, Weights } from "./controls";
+import { Access, WorkspaceFrame } from "./shell";
 import { Action, Coffee, Criteria, Fields, Suppliers, Table } from "./forms";
 import { Models, Ranking } from "./reports";
 import { Individual, Run } from "./individual";
@@ -70,118 +71,36 @@ export default async function Page({
     role = user?.role_name ?? "Publik";
   const allowed = pages[role];
   const tab = allowed.find((t) => t === requested) ?? allowed[0];
+  const message = msg && (
+    <p className={failed === "1" ? "alert error" : "alert"} role="status">
+      {msg}
+    </p>
+  );
+  if (!user)
+    return (
+      <Access publicMode={tab === "prediksi"} message={message}>
+        {tab === "prediksi" ? <Public /> : null}
+      </Access>
+    );
   return (
-    <>
-      <header>
-        <div className="wrap line between">
-          <Link className="brand" href={user ? "/?tab=beranda" : "/"}>
-            Warkop Mandiri
-          </Link>
-          <div className="line">
-            {user ? (
-              <>
-                <span>{role}</span>
-                <Action ctx={{ tab, version: 0 }} op="logout">
-                  <Button>
-                    <LogOut />
-                    Keluar
-                  </Button>
-                </Action>
-              </>
-            ) : (
-              <Link
-                className="link"
-                href={tab === "login" ? "/?tab=prediksi" : "/"}
-              >
-                {tab === "login" ? "Prediksi publik" : "Masuk tim"}{" "}
-                <ArrowRight />
-              </Link>
-            )}
-          </div>
-        </div>
-        {user && (
-          <nav className="wrap">
-            {allowed.map((key) => (
-              <Link
-                key={key}
-                href={`/?tab=${key}`}
-                aria-current={key === tab ? "page" : undefined}
-              >
-                {menu[key]}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </header>
+    <WorkspaceFrame
+      role={user.role_name}
+      tab={tab}
+      links={allowed.map((key) => ({ key, label: menu[key] }))}
+    >
       <main className="wrap" key={tab}>
         <div className="intro">
-          <span>
-            Malang ·{" "}
-            {tab === "prediksi"
-              ? "Mode pengguna"
-              : tab === "bobot"
-                ? "Weighted Product"
-                : "Biji kopi"}
-          </span>
           <h1>{titles[tab]}</h1>
+          {(tab === "ml" || tab === "prediksi") && <CoffeeCloud compact />}
         </div>
-        {msg && (
-          <p className={failed === "1" ? "alert error" : "alert"} role="status">
-            {msg}
-          </p>
-        )}
+        {message}
         {tab === "prediksi" ? (
           <Public />
-        ) : user ? (
-          <Workspace user={user} tab={tab} filter={filter ?? ""} />
         ) : (
-          <Login />
+          <Workspace user={user} tab={tab} filter={filter ?? ""} />
         )}
       </main>
-      <footer className="wrap line between">
-        <span>Warkop Mandiri / Malang</span>
-        <span>Arabika & Robusta</span>
-      </footer>
-    </>
-  );
-}
-function Login() {
-  return (
-    <div className="split login">
-      <section>
-        <h2>Masuk ke ruang kerja</h2>
-        <p>Gunakan akun Admin, Penilai, atau Pimpinan.</p>
-        <Action op="login" ctx={{ tab: "login", version: 0 }}>
-          <label>
-            Nama pengguna
-            <input name="username" autoComplete="username" required />
-          </label>
-          <label>
-            Kata sandi
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          <Button>
-            Masuk <ArrowRight />
-          </Button>
-        </Action>
-      </section>
-      <section className="green">
-        <Leaf size={32} />
-        <h2>Cek penawaran baru</h2>
-        <p>
-          Masukkan jenis kopi dan nilai penawaran untuk melihat prediksi
-          kelayakan tanpa mengatur bobot.
-        </p>
-        <Link className="link" href="/?tab=prediksi">
-          Buka mode pengguna <ArrowRight />
-        </Link>
-      </section>
-    </div>
+    </WorkspaceFrame>
   );
 }
 async function Public() {
@@ -199,6 +118,7 @@ async function Public() {
         </Predict>
       ) : (
         <>
+          <Leaf className="status-leaf" />
           <h2>Belum ada model aktif</h2>
           <p>
             Prediksi tersedia setelah Admin melatih, mengevaluasi, dan
@@ -499,7 +419,7 @@ async function Workspace({
               : "ml";
   return (
     <>
-      <div className="split">
+      <div className="split dashboard">
         <section>
           <h2>Kesiapan penawaran</h2>
           <p>
@@ -527,7 +447,7 @@ async function Workspace({
             Buka {menu[next]} <ArrowRight />
           </Link>
         </section>
-        <section className="green">
+        <section className="feature">
           <SlidersHorizontal />
           <h2>
             {admin

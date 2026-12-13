@@ -18,6 +18,14 @@ with sync_playwright() as p:
         errors = []
         page.on("pageerror", errors.append)
         page.goto(url)
+        if role == "admin":
+            expect(page.locator("canvas[data-ready=true]")).to_be_visible()
+            page.get_by_role("button", name="Jeda galeri").click()
+            page.get_by_role("button", name="Foto berikutnya").click()
+            expect(page.locator('img[src="/roaster.webp"]')).to_be_visible()
+            page.get_by_role("button", name="Panduan").click()
+            expect(page.get_by_role("dialog")).to_be_visible()
+            page.keyboard.press("Escape")
         page.fill("input[name=username]", role)
         page.fill("input[name=password]", accounts[role])
         page.get_by_role("button", name="Masuk").click()
@@ -55,7 +63,7 @@ with sync_playwright() as p:
         else:
             expect(page.locator('nav a[href="/?tab=individu"]')).to_have_count(0)
         page.get_by_role("button", name="Keluar").click()
-        expect(page.locator("h1")).to_have_text("Ruang pengadaan")
+        expect(page.locator("h1")).to_have_text("Selamat datang.")
         assert not errors, errors
         print(role, len(links), "halaman OK")
         page.close()

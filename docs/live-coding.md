@@ -16,6 +16,7 @@
 | Ganti judul atau urutan menu | `web/src/app/page.tsx` → `titles`, `pages` | Nama tab → judul → komponen. Hak tulis juga diperiksa di `actions.ts` → `submit`. |
 | Tambah tampilan rekap | `web/src/app/page.tsx` → `Workspace`, `Penilaian terbaru` | Data `items` adalah penilaian terakhir, `complete` sudah lolos validasi. |
 | Ubah warna atau layout | `web/src/app/style.css` → `:root`, `.split`, `@media` | Simpan lalu cek layar sempit. |
+| Ubah animasi kopi | `web/src/app/shell.tsx` → `Gallery` dan `web/src/app/access.css` → `elapsed` | Urutan gambar, teks dan durasi galeri login. `coffee-cloud.tsx` menggerakkan bentuk dari `web/src/bean.ts`. |
 | Anggota 1: tunjukkan WP | `web/src/domain.ts` → `normalize`, `rank` | Kelompokkan jenis → pangkat ±bobot → urutkan S → V → label. `app/reports.tsx` → `Ranking` mencetak dan mengekspor. |
 | Anggota 2: ubah form | `web/src/app/forms.tsx` → `Fields`, `SupplierForm`, `CriterionForm` | `name` pada input → `actions.ts` → `records.ts` → transaksi MySQL di `db.ts`. |
 | Tambah pemeriksaan nilai | `web/src/domain.ts` → `validValue` | Dipakai saat isi form, impor, WP, prediksi. Sesuaikan validasi `vector` di Python jika aturannya baru. |

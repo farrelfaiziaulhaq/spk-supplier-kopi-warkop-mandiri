@@ -115,13 +115,13 @@ export function Predict({ children }: { children: ReactNode }) {
   );
 }
 const palette = [
-  "#29654f",
-  "#d08132",
-  "#889353",
-  "#bb5642",
-  "#68544a",
-  "#537a93",
-  "#8d5579",
+  "#ffb670",
+  "#90c4ad",
+  "#b5a0e3",
+  "#e78068",
+  "#e9cd86",
+  "#80bde8",
+  "#e693b5",
 ];
 const icons = [Tag, Sprout, MapPin, PackageOpen, Scale];
 const pct = (n: number) =>
@@ -197,7 +197,10 @@ export function Weights({
               >
                 <span
                   className="stamp"
-                  style={{ background: palette[i % palette.length] + "20" }}
+                  style={{
+                    color: palette[i % palette.length],
+                    background: palette[i % palette.length] + "16",
+                  }}
                 >
                   <Icon />
                 </span>
