@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Activity,
   BookOpen,
@@ -11,7 +11,9 @@ import {
   CircleCheck,
   ClipboardList,
   GraduationCap,
-  LayoutDashboard,
+  PanelsTopLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   ListChecks,
   LogOut,
   MapPin,
@@ -26,7 +28,7 @@ import { Button } from "./controls";
 import { submit } from "../actions";
 
 const icons: Record<string, typeof Store> = {
-  beranda: LayoutDashboard,
+  beranda: PanelsTopLeft,
   supplier: Store,
   kriteria: ListChecks,
   bobot: SlidersHorizontal,
@@ -90,6 +92,7 @@ export function WorkspaceFrame({
   children: ReactNode;
 }) {
   const active = useRef<HTMLAnchorElement>(null);
+  const [compact, setCompact] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (matchMedia("(max-width: 960px)").matches)
@@ -101,27 +104,29 @@ export function WorkspaceFrame({
   }, [tab, reduced]);
   return (
     <MotionConfig reducedMotion="user">
-      <div className="workspace">
+      <div className="workspace" data-compact={compact}>
         <header>
           <div className="rail-top">
-            <Link className="brand" href="/">
-              Warkop Mandiri
+            <Link className="brand" href="/" aria-label="Warkop Mandiri">
+              <span>Warkop Mandiri</span>
             </Link>
             <form action={submit}>
               <input type="hidden" name="op" value="logout" />
               <Button>
                 <LogOut />
-                Keluar
+                <span>Keluar</span>
               </Button>
             </form>
           </div>
-          <nav aria-label="Menu utama">
+          <nav aria-label="Menu utama" id="main-nav">
             {links.map(({ key, label }) => {
               const Icon = icons[key];
               return (
                 <Link
                   key={key}
                   href={`/?tab=${key}`}
+                  title={label}
+                  aria-label={label}
                   ref={key === tab ? active : null}
                   aria-current={key === tab ? "page" : undefined}
                 >
@@ -138,7 +143,7 @@ export function WorkspaceFrame({
                     />
                   )}
                   <Icon />
-                  {label}
+                  <span className="nav-label">{label}</span>
                 </Link>
               );
             })}
@@ -151,6 +156,15 @@ export function WorkspaceFrame({
         <div className="desk">
           <div className="tools">
             <div className="line">
+              <button
+                className="quiet rail-switch"
+                aria-controls="main-nav"
+                aria-expanded={!compact}
+                aria-label={compact ? "Perluas menu" : "Ringkas menu"}
+                onClick={() => setCompact(!compact)}
+              >
+                {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </button>
               <span>Ruang kerja</span>
               <ChevronRight />
               {links.find((link) => link.key === tab)?.label}

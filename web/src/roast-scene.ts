@@ -3,11 +3,15 @@ import {
   CSS3DObject,
   CSS3DRenderer,
 } from "three/addons/renderers/CSS3DRenderer.js";
-import { beans } from "./roast-layout";
+import type { beans } from "./roast-layout";
 
 // World units are 1/1000th of the scene height. A CSS renderer lets the
 // transparent photo textures share the page compositor on non-WebGL laptops.
-export function startRoastScene(host: HTMLDivElement, stage: HTMLElement) {
+export function startRoastScene(
+  host: HTMLDivElement,
+  stage: HTMLElement,
+  layout: typeof beans,
+) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 1, 4000);
   camera.position.z = 500 / Math.tan(MathUtils.degToRad(20));
@@ -16,7 +20,7 @@ export function startRoastScene(host: HTMLDivElement, stage: HTMLElement) {
   const layer = renderer.domElement;
   layer.style.transformOrigin = "0 0";
   host.appendChild(layer);
-  const actors = beans.map(({ asset, x, y, z, width, angle, blur }) => {
+  const actors = layout.map(({ asset, x, y, z, width, angle, blur }) => {
     const image = document.createElement("img");
     image.src = `/studio/bean-${asset}.webp`;
     image.alt = "";
@@ -25,6 +29,7 @@ export function startRoastScene(host: HTMLDivElement, stage: HTMLElement) {
     image.style.maxWidth = "none";
     image.style.filter = `blur(${blur}px) drop-shadow(2px 3px 2px #10001950) drop-shadow(-1px -2px 1px #e4bcff82)`;
     const object = new CSS3DObject(image);
+    object.rotation.z = -MathUtils.degToRad(angle);
     scene.add(object);
     // Keep the art-directed layout at rest, regardless of the depth plane.
     const plane = 1 - z / camera.position.z;
@@ -74,7 +79,7 @@ export function startRoastScene(host: HTMLDivElement, stage: HTMLElement) {
       const dx = home.x / plane - pointer.x,
         dy = home.y / plane - pointer.y;
       const proximity = over ? Math.max(0, 1 - Math.hypot(dx, dy) / 160) : 0;
-      const push = proximity * 1.55,
+      const push = proximity * (layout[i].width > 200 ? 0.35 : 1.55),
         phase = i * 2.35 + t * (0.68 + (i % 3) * 0.16);
       const depth = home.z / 230;
       const speed = 1 - Math.exp(-10 * dt);

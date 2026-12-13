@@ -1,5 +1,6 @@
 """Smoke test on the isolated demo, without adding supplier data."""
 
+import csv
 import re
 from pathlib import Path
 
@@ -63,6 +64,29 @@ with sync_playwright() as p:
         page.fill("input[name=password]", accounts[role])
         dialog.get_by_role("button", name="Masuk", exact=True).click()
         expect(page.locator("h1")).to_have_text("Ringkasan pengadaan", timeout=25000)
+        page.get_by_role("button", name="Robusta", exact=True).click()
+        expect(page.get_by_role("button", name="Robusta")).to_have_attribute(
+            "aria-pressed", "true"
+        )
+        page.get_by_role("button", name="Penilaian lengkap").click()
+        expect(page.locator("#summary-detail")).to_contain_text("60 hasil WP")
+        template = page.get_by_role("button", name="Templat CSV")
+        if role == "admin":
+            page.get_by_role("button", name="Ringkas menu").click()
+            expect(page.get_by_role("link", name="Beranda")).to_be_visible()
+            page.get_by_role("button", name="Perluas menu").click()
+            with page.expect_download() as download:
+                template.click()
+            with download.value.path().open(encoding="utf-8-sig") as file:
+                header = next(csv.reader(file))
+            page.get_by_role("link", name="Impor CSV").click()
+            expect(page.locator("#impor input[type=file]")).to_be_visible()
+            with page.expect_download() as download:
+                template.click()
+            with download.value.path().open(encoding="utf-8-sig") as file:
+                assert header == next(csv.reader(file))
+        else:
+            expect(template).to_have_count(0)
 
         # Follow Next.js links like a presenter instead of reloading the dev server
         # and reconnecting the hot-reload socket on every tab.

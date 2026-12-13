@@ -1,13 +1,15 @@
-import Link from "next/link";
 import { CoffeeCloud } from "./coffee-cloud";
-import {
-  ArrowRight,
-  ClipboardCheck,
-  Leaf,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Leaf } from "lucide-react";
+import { Dashboard } from "./dashboard";
 import { configuration, db, latest, session } from "../db";
-import { Feature, labels, Supplier, User, validValue } from "../domain";
+import {
+  csvHeader,
+  Feature,
+  labels,
+  Supplier,
+  User,
+  validValue,
+} from "../domain";
 import { Button, Export, Predict, Weights } from "./controls";
 import { WorkspaceFrame } from "./shell";
 import { Access } from "./access";
@@ -61,13 +63,19 @@ const titles: Record<Tab, string> = {
   wp: "Peringkat supplier",
   ml: "Model prediksi",
 };
-type Search = { tab?: string; filter?: string; msg?: string; failed?: string };
+type Search = {
+  tab?: string;
+  filter?: string;
+  msg?: string;
+  failed?: string;
+  impor?: string;
+};
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<Search>;
 }) {
-  const { tab: requested, filter, msg, failed } = await searchParams;
+  const { tab: requested, filter, msg, failed, impor } = await searchParams;
   const user = await session(),
     role = user?.role_name ?? "Publik";
   const allowed = pages[role];
@@ -94,15 +102,22 @@ export default async function Page({
       links={allowed.map((key) => ({ key, label: menu[key] }))}
     >
       <main className="wrap" key={tab}>
-        <div className="intro">
-          <h1>{titles[tab]}</h1>
-          {(tab === "ml" || tab === "prediksi") && <CoffeeCloud compact />}
-        </div>
+        {tab !== "beranda" && (
+          <div className="intro">
+            <h1>{titles[tab]}</h1>
+            {(tab === "ml" || tab === "prediksi") && <CoffeeCloud compact />}
+          </div>
+        )}
         {message}
         {tab === "prediksi" ? (
           <Public />
         ) : (
-          <Workspace user={user} tab={tab} filter={filter ?? ""} />
+          <Workspace
+            user={user}
+            tab={tab}
+            filter={filter ?? ""}
+            showImport={impor === "1"}
+          />
         )}
       </main>
     </WorkspaceFrame>
@@ -144,10 +159,12 @@ async function Workspace({
   tab,
   user,
   filter,
+  showImport,
 }: {
   tab: Tab;
   user: User;
   filter: string;
+  showImport: boolean;
 }) {
   const { criteria, config } = await configuration(db);
   const ctx = { tab, version: config.config_id };
@@ -199,6 +216,7 @@ async function Workspace({
         criteria={criteria}
         items={suppliers}
         filter={filter}
+        showImport={showImport}
       />
     );
   const items = await latest(db);
@@ -409,95 +427,29 @@ async function Workspace({
     "SELECT COUNT(*) AS wp, (SELECT algorithm_name FROM ml_models WHERE is_active=1 LIMIT 1) AS model FROM wp_results WHERE config_id=?",
     [ctx.version],
   );
-  const next =
-    admin && suppliers.length < 60
-      ? "supplier"
-      : user.role_name === "Penilai" ||
-          (admin && complete.length < suppliers.length)
-        ? "nilai"
-        : !stats.wp
-          ? "wp"
-          : count < 10
-            ? "validasi"
-            : stats.model
-              ? "prediksi"
-              : "ml";
+  // Hanya kirim kolom yang tampil, tanpa kontak supplier atau jawaban pemilik.
   return (
-    <>
-      <div className="split dashboard">
-        <section>
-          <h2>Kesiapan penawaran</h2>
-          <p>
-            Konfigurasi #{ctx.version} · {criteria.length} kriteria aktif
-          </p>
-          <div className="metric">
-            <ClipboardCheck />
-            Penilaian lengkap <b>{complete.length} / 60</b>
-          </div>
-          <progress max={60} value={complete.length} />
-          {user.role_name !== "Penilai" && (
-            <>
-              <div className="metric">
-                <Leaf />
-                Keputusan pemilik <b>{count} / 10</b>
-              </div>
-              <progress max={10} value={count} />
-            </>
-          )}
-          <p>
-            {suppliers.length} supplier terdaftar · {stats.wp} peringkat
-            tersedia
-          </p>
-          <Link className="primary" href={`/?tab=${next}`}>
-            Buka {menu[next]} <ArrowRight />
-          </Link>
-        </section>
-        <section className="feature">
-          <SlidersHorizontal />
-          <h2>
-            {admin
-              ? "Uji prioritas"
-              : user.role_name === "Penilai"
-                ? "Pemeriksaan mutu"
-                : "Tinjau hasil"}
-          </h2>
-          <p>
-            {admin
-              ? "Bandingkan susunan bobot tanpa mengganti konfigurasi yang digunakan untuk pembelian."
-              : user.role_name === "Penilai"
-                ? "Catat harga, kualitas dan stok berdasarkan hasil pemeriksaan."
-                : "Lihat urutan supplier Arabika dan Robusta secara terpisah."}
-          </p>
-          <Link
-            className="link"
-            href={`/?tab=${admin ? "bobot" : user.role_name === "Penilai" ? "nilai" : "wp"}`}
-          >
-            {admin
-              ? "Simulasi bobot"
-              : user.role_name === "Penilai"
-                ? "Penilaian"
-                : "Peringkat"}
-            <ArrowRight />
-          </Link>
-        </section>
-      </div>
-      <section>
-        <h2>Penilaian terbaru</h2>
-        <Table
-          head={[
-            "Supplier",
-            "Jenis kopi",
-            "Tanggal",
-            ...criteria.map((c) => c.criterion_name),
-          ]}
-          rows={items.map((a) => [
-            a.supplier_name,
-            a.coffee_type,
-            a.assessment_date,
-            ...criteria.map((c) => a.values[c.criterion_code] ?? "Belum diisi"),
-          ])}
-        />
-      </section>
-    </>
+    <Dashboard
+      role={user.role_name}
+      version={ctx.version}
+      template={admin ? csvHeader(criteria) : null}
+      total={suppliers.length}
+      arabika={suppliers.filter((s) => s.coffee_type === "Arabika").length}
+      complete={complete.length}
+      decisions={user.role_name === "Penilai" ? null : count}
+      ranked={stats.wp}
+      model={stats.model}
+      columns={criteria.map((c) => c.criterion_name)}
+      rows={items
+        .sort((a, b) => b.assessment_id - a.assessment_id)
+        .map((a) => ({
+          coffee: a.coffee_type,
+          name: a.supplier_name,
+          date: a.assessment_date,
+          scores: criteria.map(
+            (c) => a.values[c.criterion_code] ?? "Belum diisi",
+          ),
+        }))}
+    />
   );
 }

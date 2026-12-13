@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./access.css";
+@import "./dashboard.css";
 @font-face {
   font-family: DM;
   src: url(/dm-sans-latin-wght-normal.woff2);
@@ -77,7 +78,6 @@ small {
 }
 .line,
 .between,
-.metric,
 .legend {
   display: flex;
   align-items: center;
@@ -127,7 +127,6 @@ button,
 }
 button svg,
 a svg,
-.metric svg,
 .tools svg,
 .rail-end svg {
   width: 18px;
@@ -238,9 +237,10 @@ dialog h3 {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100dvh;
+  transition: grid-template-columns 0.38s var(--ease);
 }
 .workspace header {
-  background: #131219;
+  background: linear-gradient(170deg, #1b1625, #100f16 54%);
   border-right: 1px solid var(--line);
   height: 100dvh;
   position: sticky;
@@ -250,6 +250,7 @@ dialog h3 {
   padding: 22px 16px;
   gap: 30px;
   overflow: auto;
+  overflow-x: hidden;
   z-index: 2;
 }
 .rail-top {
@@ -303,7 +304,7 @@ nav a:hover {
   background: #ffffff07;
 }
 nav a:hover svg {
-  transform: translateY(-1px) scale(1.09);
+  transform: rotate(-7deg) scale(1.15);
 }
 nav a[aria-current] {
   color: var(--accent);
@@ -312,8 +313,8 @@ nav a[aria-current] {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(100deg, #c597ff24, #c597ff0d);
-  border: 1px solid #c597ff21;
+  background: linear-gradient(105deg, #9854fb47, #bd91ff12);
+  border: 1px solid #cb9cff30;
   border-radius: inherit;
 }
 nav a:is([href$="validasi"], [href$="individu"]) {
@@ -340,11 +341,11 @@ nav a:is([href$="validasi"], [href$="individu"]):before {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(24px, 4vw, 66px);
-  min-height: 76px;
+  min-height: 66px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
-.tools .line > span:first-child,
+.tools .line:first-child span,
 .tools .lucide-chevron-right {
   color: var(--muted);
 }
@@ -399,87 +400,12 @@ section + form,
 main > form > section + section {
   margin-top: 20px;
 }
-.feature {
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  align-items: start;
-  justify-content: end;
-  overflow: hidden;
-  background: #17101f;
-  min-height: 320px;
-}
-.feature:before,
-.feature:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.feature:before {
-  background: url(/beans.webp) center 34% / cover;
-  transition: transform 1.1s var(--ease);
-}
-.feature:hover:before {
-  transform: scale(1.08);
-}
-.feature:after {
-  background: linear-gradient(
-    0deg,
-    #100d19ff 4%,
-    #100d19ed 30%,
-    #170f2690 64%,
-    #25103b22
-  );
-}
-.feature > svg,
 .status-leaf {
   color: var(--accent);
   margin-bottom: 12px;
 }
-.feature h2 {
-  font:
-    490 31px Fraunces,
-    serif;
-}
-.feature p {
-  color: #dcd7e5;
-}
-.metric {
-  margin: 25px 0 6px;
-  font-weight: 570;
-}
-.metric b,
 .legend b {
   margin-left: auto;
-}
-.metric svg,
-.metric b {
-  color: var(--accent);
-}
-progress {
-  display: block;
-  border: 0;
-  appearance: none;
-  border-radius: 6px;
-  width: 100%;
-  height: 6px;
-  background: #34323f;
-  overflow: hidden;
-  margin-bottom: 18px;
-  accent-color: var(--accent);
-}
-progress::-webkit-progress-bar {
-  background: #34323f;
-}
-progress::-webkit-progress-value {
-  background: var(--accent);
-  animation: extend 0.78s var(--ease);
-  transform-origin: left;
-}
-progress::-moz-progress-bar {
-  background: var(--accent);
 }
 /* Data entry and results */
 label {
@@ -806,20 +732,9 @@ section > .line + .slider {
     opacity: 0.15;
   }
 }
-@keyframes extend {
-  from {
-    transform: scaleX(0);
-  }
-}
 @media (max-width: 1160px) {
   .split {
     grid-template-columns: 1fr;
-  }
-  .dashboard {
-    grid-template-columns: 1.25fr 1fr;
-  }
-  .feature {
-    min-height: 280px;
   }
   .tools {
     padding: 0 24px;
@@ -882,12 +797,6 @@ section > .line + .slider {
   }
 }
 @media (max-width: 690px) {
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-  .feature {
-    min-height: 250px;
-  }
   .brand {
     font-size: 18px;
     gap: 7px;

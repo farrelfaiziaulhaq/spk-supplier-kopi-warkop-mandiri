@@ -20,7 +20,7 @@ import {
   MotionConfig,
   useReducedMotion,
 } from "motion/react";
-import { beans } from "../roast-layout";
+import { Beans } from "./beans";
 import { Button } from "./controls";
 import { submit } from "../actions";
 
@@ -54,49 +54,6 @@ const slides = [
   },
 ] as const;
 type Panel = "menu" | "guide" | "login" | "predict";
-
-function Beans({ moving }: { moving: boolean }) {
-  const holder = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const host = holder.current,
-      stage = host?.closest<HTMLElement>(".stage");
-    if (!host || !stage || !moving) return;
-    let dispose: (() => void) | undefined;
-    let stale = false;
-    import("../roast-scene")
-      .then(({ startRoastScene }) => {
-        if (stale) return;
-        dispose = startRoastScene(host, stage);
-      })
-      .catch(() => {
-        /* Image layers remain visible on slow or offline connections. */
-      });
-    return () => {
-      stale = true;
-      dispose?.();
-    };
-  }, [moving]);
-  return (
-    <div className="beans-layer" aria-hidden="true">
-      <div className="bean-space" ref={holder} />
-      <div className="still-beans">
-        {beans.map(({ asset, x, y, width, angle, blur }, i) => (
-          <i
-            key={i}
-            style={{
-              backgroundImage: `url(/studio/bean-${asset}.webp)`,
-              width: `${width / 10}%`,
-              left: `${50 + x / 10}%`,
-              top: `${50 - y / 10}%`,
-              transform: `translate(-50%,-50%) rotate(${angle}deg)`,
-              filter: `blur(${blur * 0.65}px)`,
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function Login({ message }: { message: ReactNode }) {
   const [show, setShow] = useState(false);
@@ -276,7 +233,7 @@ export function Access({
                 />
               </motion.div>
             </AnimatePresence>
-            <Beans moving={!reduce} />
+            <Beans />
           </div>
           <div className="billboard" aria-live="polite">
             <div key={slide} className="wording">

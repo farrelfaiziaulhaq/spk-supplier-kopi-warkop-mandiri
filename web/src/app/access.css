@@ -18,8 +18,8 @@
   place-items: center;
   color: #fff;
   background:
-    radial-gradient(ellipse at 8% 5%, #6234ad 0, transparent 62%),
-    linear-gradient(155deg, #472991 6%, #4d56b2 43%, #38aedc 92%);
+    radial-gradient(ellipse at 8% 5%, #462078 0, transparent 62%),
+    linear-gradient(155deg, #211438 6%, #302858 43%, #1d476a 92%);
 }
 .access[data-art="cold"] {
   --gel: #328cdc;
@@ -36,7 +36,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(155deg, #212374, #228aba 80%);
+  background: linear-gradient(155deg, #14164b, #114865 80%);
   opacity: 0;
   transition: opacity 0.8s;
 }
@@ -45,7 +45,7 @@
 }
 .access[data-art="cream"]::before {
   opacity: 1;
-  background: linear-gradient(155deg, #632956, #a9483e 47%, #e9a45f);
+  background: linear-gradient(155deg, #34182d, #592738 47%, #76432d);
 }
 .stage {
   container-type: size;

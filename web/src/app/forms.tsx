@@ -158,11 +158,13 @@ export function Suppliers({
   criteria,
   items,
   filter,
+  showImport,
 }: {
   ctx: Context;
   criteria: Criterion[];
   items: Supplier[];
   filter: string;
+  showImport: boolean;
 }) {
   return (
     <>
@@ -172,7 +174,7 @@ export function Suppliers({
           <summary>Tambah supplier</summary>
           <SupplierForm ctx={ctx} />
         </details>
-        <details open={!items.length}>
+        <details id="impor" open={showImport || !items.length}>
           <summary>Impor penawaran beserta penilaian</summary>
           <p>
             Isi satu baris per supplier dan jenis kopi. Gunakan titik desimal,

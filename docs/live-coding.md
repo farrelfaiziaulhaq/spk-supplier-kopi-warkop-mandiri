@@ -17,6 +17,7 @@
 | Tambah tampilan rekap | `web/src/app/page.tsx` → `Workspace`, `Penilaian terbaru` | Data `items` adalah penilaian terakhir, `complete` sudah lolos validasi. |
 | Ubah warna atau layout | `web/src/app/style.css` → `:root`, `.split`, `@media` | Simpan lalu cek layar sempit. |
 | Ubah halaman awal | `web/src/app/access.tsx` → `slides`, `web/src/app/access.css` | Judul, foto, warna cahaya dan aksi tiap slide. Coba tombol panah, geser di ponsel, buka menu, lalu tekan Esc. |
+| Uji Beranda | `web/src/app/page.tsx` → `Dashboard`, `web/src/app/dashboard.tsx` → `Progress` | Klik indikator, filter tabel Arabika/Robusta, lalu unduh **Templat CSV** dengan akun Admin. Setelah menambah C6, cek kolom baru pada templat. |
 | Ubah gerakan biji kopi | `web/src/roast-layout.ts` → `beans`, `web/src/roast-scene.ts` → `render` | Koordinat dan ukuran biji, kedalaman kamera Three.js dan respons terhadap penunjuk. Tombol jeda membekukan posisi. |
 | Anggota 1: tunjukkan WP | `web/src/domain.ts` → `normalize`, `rank` | Kelompokkan jenis → pangkat ±bobot → urutkan S → V → label. `app/reports.tsx` → `Ranking` mencetak dan mengekspor. |
 | Anggota 2: ubah form | `web/src/app/forms.tsx` → `Fields`, `SupplierForm`, `CriterionForm` | `name` pada input → `actions.ts` → `records.ts` → transaksi MySQL di `db.ts`. |
