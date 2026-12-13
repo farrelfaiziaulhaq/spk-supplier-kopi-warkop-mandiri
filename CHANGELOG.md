@@ -2,6 +2,19 @@
 
 Seluruh perubahan penting pada proyek ini dicatat dalam dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/spec/v2.0.0.html), serta disiapkan untuk otomasi [Release Please](https://github.com/googleapis/release-please).
 
+## [0.2.0](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+
+### Fitur Baru
+
+* **db:** add 14-table 3NF MySQL schema and baseline criteria seed ([a8dd93d](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/commit/a8dd93d024521e94b5ec1106eaa7effbea22173b))
+
+
+### Dokumentasi
+
+* add revised SRS v1.1, Mermaid diagrams, validation and data guides ([73b020a](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/commit/73b020af381a8af86773b04c4555e7df669bf073))
+* **governance:** upgrade README and add CONTRIBUTING, CHANGELOG, SECURITY, AGENTS ([f2bc3a9](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/commit/f2bc3a9115f5de163111d071363cb820ce40df81))
+
 ## [Unreleased]
 
 ### Added
