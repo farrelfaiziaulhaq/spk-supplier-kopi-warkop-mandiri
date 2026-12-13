@@ -39,7 +39,9 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
         <thead>
           <tr>
             {head.map((h) => (
-              <th key={h}>{h}</th>
+              <th scope="col" key={h}>
+                {h}
+              </th>
             ))}
           </tr>
         </thead>
@@ -47,7 +49,9 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((v, j) => (
-                <td key={j}>{v}</td>
+                <td key={j} data-column={head[j]}>
+                  {v}
+                </td>
               ))}
             </tr>
           ))}

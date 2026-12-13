@@ -141,6 +141,19 @@ with sync_playwright() as p:
                 with download.value.path().open(encoding="utf-8-sig") as f:
                     ranked = list(csv.DictReader(f))
                 assert len(ranked) == research_count
+                search = page.get_by_role("searchbox", name="Cari peringkat")
+                search.fill(ranked[-1]["Kode"])
+                expect(page.locator(".research-wp tbody")).to_contain_text(
+                    ranked[-1]["Supplier"]
+                )
+                page.get_by_role("button", name="Reset", exact=True).click()
+                expect(page.locator(".research-wp tbody tr")).to_have_count(
+                    research_count
+                )
+                if role == "pimpinan":
+                    assert page.locator(".research-wp .scroll").evaluate_all(
+                        "(els)=>els.every(el=>el.scrollWidth<=el.clientWidth+1)"
+                    )
                 for kind in {row["Jenis"] for row in ranked}:
                     group = [row for row in ranked if row["Jenis"] == kind]
                     assert [int(row["Peringkat"]) for row in group] == list(

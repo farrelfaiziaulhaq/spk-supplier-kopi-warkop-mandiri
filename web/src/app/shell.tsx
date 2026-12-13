@@ -61,9 +61,15 @@ function Guide() {
         </p>
         <h3>Peringkat dan prediksi</h3>
         <p>
-          Catat keputusan pemilik di Validasi sebelum memperlihatkan peringkat.
-          Latih model setelah tersedia 60 hasil WP dan 10 keputusan terkait.
-          Admin dapat mengaktifkan model terpilih.
+          WP harga membandingkan harga dan minimum pembelian per jenis kopi.
+          Untuk kelayakan, catat keputusan pemilik sebelum memperlihatkan hasil.
+          Pelatihan perlu 60 hasil WP lengkap, minimal dua kelas dan 10
+          keputusan terkait.
+        </p>
+        <h3>Pindah perangkat</h3>
+        <p>
+          Admin dapat mengunduh semua draf lewat Riset harga → CSV migrasi.
+          Gunakan Impor CSV pada perangkat tujuan dengan kriteria yang sama.
         </p>
         <a
           href="/studio/kredit.txt"
@@ -93,12 +99,16 @@ export function WorkspaceFrame({
   const [compact, setCompact] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (matchMedia("(max-width: 960px)").matches)
-      active.current?.scrollIntoView({
-        inline: "nearest",
-        block: "nearest",
+    const item = active.current;
+    const nav = item?.parentElement;
+    if (item && nav && matchMedia("(max-width: 960px)").matches) {
+      const x =
+        item.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollBy({
+        left: x + (item.offsetWidth - nav.clientWidth) / 2,
         behavior: reduced ? "instant" : "smooth",
       });
+    }
   }, [tab, reduced]);
   return (
     <MotionConfig reducedMotion="user">

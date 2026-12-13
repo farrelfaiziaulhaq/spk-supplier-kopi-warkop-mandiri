@@ -3,6 +3,7 @@ import { db, ml, latest } from "../db";
 import { researchData } from "../research";
 import { Training } from "./training";
 import { ModelInputs } from "./model-inputs";
+import { RankingList } from "./ranking-list";
 import {
   coffees,
   Config,
@@ -135,7 +136,7 @@ export async function Ranking({
               {groups.map(({ type, items }) => (
                 <a key={type} className="quiet" href={`#${type}`}>
                   <span>
-                    #{1} {type} · {items.length} penawaran
+                    #1 {type} · {items.length} penawaran
                   </span>
                   <strong>{items[0].name}</strong>
                   <span>
@@ -145,42 +146,37 @@ export async function Ranking({
               ))}
             </div>
             <div className="line no-print">
-              <Link className="link" href="/?tab=riset">
-                Riset harga · {research.rows.length - ranked.length} perlu dicek
+              <Link
+                className="link"
+                href={
+                  research.rows.length > ranked.length
+                    ? "/?tab=riset&filter=cek"
+                    : "/?tab=riset"
+                }
+              >
+                Riset harga{" "}
+                {research.rows.length > ranked.length &&
+                  `· ${research.rows.length - ranked.length} perlu dicek`}{" "}
                 →
               </Link>
               <Link className="link" href="/?tab=ml">
                 Kelengkapan data ML →
               </Link>
             </div>
-            {groups.map(({ type, items }) => (
-              <section id={type} key={type} className="market-data">
-                <h2>
-                  {type} · {items.length}
-                </h2>
-                <Table
-                  head={[
-                    "No.",
-                    "Supplier",
-                    "Harga/kg",
-                    "Minimum",
-                    "Vektor S",
-                    "Vektor V",
-                  ]}
-                  rows={items.map((r) => [
-                    r.position,
-                    <div key={r.code}>
-                      {r.name}
-                      <small>{r.code}</small>
-                    </div>,
-                    rp(r.price!),
-                    `${r.minimum} kg`,
-                    r.vectorS!.toPrecision(6),
-                    r.score!.toFixed(6),
-                  ])}
-                />
-              </section>
-            ))}
+            <RankingList
+              groups={groups.map(({ type, items }) => ({
+                type,
+                items: items.map((r) => ({
+                  code: r.code,
+                  name: r.name,
+                  minimum: r.minimum!,
+                  price: r.price!,
+                  position: r.position!,
+                  s: r.vectorS!,
+                  v: r.score!,
+                })),
+              }))}
+            />
           </div>
         )}
         {!canSave && (

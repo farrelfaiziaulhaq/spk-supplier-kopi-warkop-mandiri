@@ -36,7 +36,15 @@ def main():
     if not accounts.exists():
         raise RuntimeError("Pulihkan akun VM dari cadangan sebelum melanjutkan.")
     os.environ["VPN_IP"] = str(ip)
-    compose = ["docker", "compose", "--env-file", str(env), "-f", "compose.vpn.yaml"]
+    compose = ["docker", "compose"]
+    if subprocess.run(
+        [*compose, "version"],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode:
+        compose = ["docker-compose"]
+    compose.extend(["--env-file", str(env), "-f", "compose.vpn.yaml"])
     subprocess.run([*compose, "config", "--quiet"], check=True)
     subprocess.run(
         [*compose, "up", "--build", "--wait", "--wait-timeout", "320", "-d"], check=True

@@ -8,3 +8,18 @@ VM Linux membutuhkan Python 3, tar, Docker Engine dan Docker Compose v2.20+ deng
 4. Anggota dengan akses VPN dapat membuka `http://IP_VM:3000/`. Periksa **Masuk tim → Beranda → Peringkat**. Database demo baru memuat 60 draf riset otomatis. Untuk mulai tanpa katalog, tetapkan `WM_DEMO_CATALOG=0` di lingkungan Compose sebelum peluncuran pertama. Database lokal tidak dipindahkan oleh skrip.
 
 Gunakan ulang langkah 2 untuk memperbarui kode. Volume `db` dan `models` digunakan kembali; skrip akun hanya mengisi hash placeholder saat inisialisasi. Jangan hapus volume untuk memperbarui aplikasi. Untuk akses di luar VPN, minta pengelola menyediakan domain dan reverse proxy HTTPS dengan akses tim yang sesuai.
+
+## Paket GitHub Release
+
+`python scripts/deploy_vpn.py --package warkop-vm.tar.gz` membuat paket dari commit aktif untuk VM. Paket ini juga tersedia di lampiran rilis. Untuk instalasi langsung di VM Linux, salin paket ke direktori home, lalu jalankan:
+
+```sh
+umask 077
+mkdir -p ~/warkop-mandiri-vpn
+cd ~/warkop-mandiri-vpn
+tar -xzf ~/warkop-vm.tar.gz
+chmod 644 database/schema.sql database/seed_baseline.sql
+python3 deploy/start.py IP_VM
+```
+
+Ganti `IP_VM` dengan IP privat VM. Periksa `http://IP_VM:3000/revision.txt` dari jaringan VPN. Isinya harus sama dengan SHA commit rilis. Alur SSH memeriksa halaman awal, prediksi publik, dan SHA secara otomatis.

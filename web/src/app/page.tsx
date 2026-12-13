@@ -85,12 +85,11 @@ export default async function Page({
     role = user?.role_name ?? "Publik";
   const allowed = pages[role];
   const tab = allowed.find((t) => t === requested) ?? allowed[0];
-  const message = msg &&
-    !(tab === "wp" && msg === "Belum ada penilaian supplier.") && (
-      <p className={failed === "1" ? "alert error" : "alert"} role="status">
-        {msg}
-      </p>
-    );
+  const message = msg && (
+    <p className={failed === "1" ? "alert error" : "alert"} role="status">
+      {msg}
+    </p>
+  );
   if (!user)
     return (
       <Access
@@ -199,6 +198,8 @@ async function Workspace({
       : null;
     return (
       <Research
+        key={filter}
+        showGaps={filter === "cek"}
         admin={admin}
         rows={rows}
         weights={weights}

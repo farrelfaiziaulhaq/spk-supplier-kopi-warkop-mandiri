@@ -238,7 +238,12 @@ export function Dashboard(data: Summary) {
             ))}
           </div>
         </div>
-        <div className="recent-results" aria-live="polite" key={filter}>
+        <div
+          className="recent-results"
+          data-ranking={top.length > 0}
+          aria-live="polite"
+          key={filter}
+        >
           {top.length ? (
             <Table
               head={["Jenis", "Posisi", "Supplier", "Harga/kg", "Vektor V"]}

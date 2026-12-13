@@ -18,8 +18,20 @@ export function Research({
   weights,
   admin,
   migration,
-}: Report & { admin: boolean; migration: (string | number)[][] | null }) {
-  const [active, setActive] = useState<string>(coffees[0]);
+  showGaps,
+}: Report & {
+  admin: boolean;
+  migration: (string | number)[][] | null;
+  showGaps: boolean;
+}) {
+  const [active, setActive] = useState<string>(() => {
+    if (showGaps && rows.some((r) => r.position === null)) return "Perlu dicek";
+    return (
+      coffees.find((t) =>
+        rows.some((r) => r.type === t && r.position !== null),
+      ) ?? "Perlu dicek"
+    );
+  });
   const [query, setQuery] = useState("");
   const ranked = rows
     .filter((r) => r.position !== null)
@@ -164,58 +176,75 @@ export function Research({
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="market-data" key={active}>
-          <Table
-            head={
-              active === "Perlu dicek"
-                ? ["Kode", "Supplier", "Jenis", "Catatan riset"]
-                : [
-                    "No.",
-                    "Supplier",
-                    "Harga/kg",
-                    "Minimum",
-                    "Biaya minimum",
-                    "V simulasi",
-                  ]
-            }
-            rows={visible.map((r) => {
-              const name = r.url ? (
-                <a
-                  href={r.url}
-                  className="link"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {r.name}
-                  <ArrowUpRight />
-                </a>
-              ) : (
-                r.name
-              );
-              if (r.position === null)
+        <div
+          className="market-data"
+          data-gaps={active === "Perlu dicek"}
+          key={active}
+        >
+          {!visible.length && query ? (
+            <div className="empty">
+              Tidak ada penawaran yang cocok di {active}.{" "}
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => setQuery("")}
+              >
+                Hapus pencarian
+              </button>
+            </div>
+          ) : (
+            <Table
+              head={
+                active === "Perlu dicek"
+                  ? ["Kode", "Supplier", "Jenis", "Catatan riset"]
+                  : [
+                      "No.",
+                      "Supplier",
+                      "Harga/kg",
+                      "Minimum",
+                      "Biaya minimum",
+                      "V simulasi",
+                    ]
+              }
+              rows={visible.map((r) => {
+                const name = r.url ? (
+                  <a
+                    href={r.url}
+                    className="link"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {r.name}
+                    <ArrowUpRight />
+                  </a>
+                ) : (
+                  r.name
+                );
+                if (r.position === null)
+                  return [
+                    r.code,
+                    name,
+                    r.type,
+                    r.notes || "Cek kembali C1 dan C5.",
+                  ];
                 return [
-                  r.code,
-                  name,
-                  r.type,
-                  r.notes || "Cek kembali C1 dan C5.",
+                  r.position,
+                  <div key={r.code}>
+                    {name}
+                    <small>{r.code}</small>
+                    <details className="evidence">
+                      <summary>Bukti riset</summary>
+                      <p>{r.notes}</p>
+                    </details>
+                  </div>,
+                  rupiah(r.price!),
+                  `${r.minimum} kg`,
+                  rupiah(r.minimum! * r.price!),
+                  r.score!.toFixed(5),
                 ];
-              return [
-                r.position,
-                <div key={r.code}>
-                  {name}
-                  <small>{r.code}</small>
-                  <details className="evidence">
-                    <summary>Bukti riset</summary>
-                    <p>{r.notes}</p>
-                  </details>
-                </div>,
-                rupiah(r.price!),
-                `${r.minimum} kg`,
-                rupiah(r.minimum! * r.price!),
-                r.score!.toFixed(5),
-              ];
-            })}
-          />
+              })}
+            />
+          )}
         </div>
         <div className="between">
           <p>
