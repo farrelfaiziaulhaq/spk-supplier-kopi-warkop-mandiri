@@ -1,0 +1,44 @@
+name: Tugas Fitur / Modul
+description: Rencanakan implementasi fitur dari SRS v1.1 (FR-01 s.d. FR-21)
+title: "[FEAT] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Modul & Penanggung Jawab
+      options:
+        - "Anggota 1 (...0262) — SPK WP & Laporan"
+        - "Anggota 2 (240605110176) — Auth RBAC & Master Data Dinamis"
+        - "Anggota 3 (...0048) — ML Service (DT/BPNN) & Mode Pengguna"
+        - "Lintas Modul / Integrasi"
+    validations:
+      required: true
+
+  - type: input
+    id: srs_ref
+    attributes:
+      label: Referensi SRS v1.1
+      placeholder: "Contoh: FR-04, FR-05, UC-05"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Deskripsi & Ruang Lingkup Pekerjaan
+      placeholder: Jelaskan fitur yang akan dibangun, endpoint/halaman yang terlibat, dan kontrak datanya.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kriteria Penerimaan (Definition of Done)
+      placeholder: |
+        - [ ] Endpoint/UI berfungsi sesuai SRS v1.1
+        - [ ] Validasi input & RBAC teruji
+        - [ ] Mendukung perubahan kriteria dinamis (< 10 menit)
+        - [ ] Lulus CI hijau
+    validations:
+      required: true

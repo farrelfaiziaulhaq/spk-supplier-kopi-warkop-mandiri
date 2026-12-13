@@ -1,0 +1,143 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: ["main", "feat/**", "fix/**", "docs/**", "test/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-governance-and-db:
+    name: Governance & MySQL 3NF Verification
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify repository structure, SQL rules, CSV & JSON
+        run: python scripts/verify_repo.py
+
+      - name: Apply schema.sql and seed_baseline.sql on live MySQL 8.0
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -pci_root_password < database/schema.sql
+          mysql -h 127.0.0.1 -P 3306 -u root -pci_root_password < database/seed_baseline.sql
+
+      - name: Assert 14 tables & baseline seed integrity
+        run: |
+          TABLE_COUNT=$(mysql -h 127.0.0.1 -P 3306 -u root -pci_root_password -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='spk_supplier_kopi';")
+          echo "Detected tables: $TABLE_COUNT"
+          test "$TABLE_COUNT" -eq 14
+          CRITERIA_COUNT=$(mysql -h 127.0.0.1 -P 3306 -u root -pci_root_password -N -B -e "SELECT COUNT(*) FROM spk_supplier_kopi.criteria;")
+          echo "Detected baseline criteria: $CRITERIA_COUNT"
+          test "$CRITERIA_COUNT" -eq 5
+          SUPPLIER_COUNT=$(mysql -h 127.0.0.1 -P 3306 -u root -pci_root_password -N -B -e "SELECT COUNT(*) FROM spk_supplier_kopi.suppliers;")
+          echo "Detected seed suppliers (must be 0 - no synthetic data): $SUPPLIER_COUNT"
+          test "$SUPPLIER_COUNT" -eq 0
+
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          gitleaks version
+
+      - name: Run Gitleaks secret scan
+        run: gitleaks detect --source . --no-banner --redact --verbose
+
+  ml-service-check:
+    name: Python Lint & ML Service Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ruff
+        run: pip install --no-cache-dir ruff
+
+      - name: Lint helper scripts
+        run: ruff check scripts/
+
+      - name: Lint and test ml-service when Python code exists
+        run: |
+          if [ -n "$(find ml-service -name '*.py' 2>/dev/null)" ]; then
+            ruff check ml-service/
+            ruff format --check ml-service/
+            pip install --no-cache-dir -r ml-service/requirements.txt pytest
+            if [ -n "$(find tests ml-service -name 'test_*.py' 2>/dev/null)" ]; then
+              pytest tests ml-service -v
+            fi
+          else
+            echo "ml-service Python source not yet initialized — skipping app tests."
+          fi
+
+  web-check:
+    name: Next.js Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Next.js app when initialized
+        run: |
+          if [ -f "web/package.json" ]; then
+            echo "WEB_READY=true" >> "$GITHUB_ENV"
+          else
+            echo "WEB_READY=false" >> "$GITHUB_ENV"
+            echo "web/package.json not yet initialized — skipping Next.js build."
+          fi
+
+      - name: Setup Node.js
+        if: env.WEB_READY == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "web/package-lock.json"
+
+      - name: Install, lint, typecheck, and build web
+        if: env.WEB_READY == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npm run build

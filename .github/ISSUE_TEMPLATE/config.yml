@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dokumentasi SRS v1.1 & Diagram Sistem
+    url: https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/tree/main/docs
+    about: Baca SRS v1.1, diagram Mermaid, dan panduan lapangan sebelum membuat tiket baru.

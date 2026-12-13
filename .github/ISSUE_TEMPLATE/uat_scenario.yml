@@ -1,0 +1,45 @@
+name: Skenario UAT Individual / Fungsional
+description: Dokumentasikan eksekusi UAT (UAT-01..UAT-06) atau Functional Test (FT-01..FT-22)
+title: "[UAT] "
+labels: ["uat"]
+body:
+  - type: input
+    id: test_id
+    attributes:
+      label: Kode Uji & Penguji (NIM)
+      placeholder: "Contoh: UAT-03 — NIM 240605110176"
+    validations:
+      required: true
+
+  - type: input
+    id: params
+    attributes:
+      label: Parameter Pengujian (Bobot / Random State / Split)
+      placeholder: "Contoh: w=(1,2,8,7,2), random_state=176, split=70:30"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Pengujian & Hasil Aktual
+      placeholder: Catat langkah yang dijalankan dan hasil aktual dari aplikasi.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status Pengujian
+      options:
+        - Pass
+        - Fail
+        - Blocked
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bukti Pengujian (Screenshot / File Ekspor / Log)
+      placeholder: Lampirkan screenshot atau tautan artefak pengujian.
+    validations:
+      required: true

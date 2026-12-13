@@ -1,0 +1,52 @@
+name: Laporan Bug
+description: Laporkan bug pada Web (Next.js), Database (MySQL), atau ML Service (FastAPI)
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Komponen Terdampak
+      options:
+        - Web UI / API (Next.js)
+        - Mesin SPK Weighted Product
+        - FastAPI ML Service (DT / BPNN)
+        - Mode Pengguna Publik
+        - Database MySQL (3NF)
+        - CI / DevOps
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Masalah
+      placeholder: Jelaskan bug yang terjadi secara jelas dan ringkas.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+      placeholder: |
+        1. Login sebagai role ...
+        2. Buka halaman ...
+        3. Masukkan input ...
+        4. Lihat error yang muncul
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang Diharapkan vs Hasil Aktual
+      placeholder: Jelaskan perilaku yang seharusnya sesuai SRS v1.1 dan apa yang terjadi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot / Log Error
+      placeholder: Tempelkan screenshot atau potongan pesan error (pastikan tanpa token/password).

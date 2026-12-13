@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "changelog-path": "CHANGELOG.md",
+  "include-component-in-tag": false,
+  "packages": {
+    ".": {
+      "package-name": "spk-supplier-kopi-warkop-mandiri",
+      "changelog-sections": [
+        { "type": "feat", "section": "Fitur Baru" },
+        { "type": "fix", "section": "Perbaikan Bug" },
+        { "type": "docs", "section": "Dokumentasi" },
+        { "type": "refactor", "section": "Refaktor" },
+        { "type": "test", "section": "Pengujian & UAT" },
+        { "type": "chore", "section": "Pemeliharaan", "hidden": true }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# CODEOWNERS — Penugasan Review Otomatis per Modul
+# Catatan: Setelah Anggota 1 (...0262) dan Anggota 3 (...0048) menerima undangan kolaborator,
+# tambahkan username GitHub masing-masing pada baris modul terkait.
+
+# Default owner seluruh repositori
+* @farrelfaiziaulhaq
+
+# Tata kelola, CI/CD, & Dokumentasi SRS
+/.github/ @farrelfaiziaulhaq
+/docs/ @farrelfaiziaulhaq
+/AGENTS.md @farrelfaiziaulhaq
+
+# Modul Anggota 2 (NIM 240605110176): Database 3NF, Auth RBAC & Master Data Dinamis
+/database/ @farrelfaiziaulhaq
+/scripts/ @farrelfaiziaulhaq
+
+# Modul Anggota 1 (NIM ...0262): SPK Weighted Product & Laporan
+# Contoh setelah join: /web/src/lib/wp/ @username-anggota-1 @farrelfaiziaulhaq
+/web/ @farrelfaiziaulhaq
+
+# Modul Anggota 3 (NIM ...0048): FastAPI ML Service (DT & BPNN) & Mode Pengguna
+# Contoh setelah join: /ml-service/ @username-anggota-3 @farrelfaiziaulhaq
+/ml-service/ @farrelfaiziaulhaq
