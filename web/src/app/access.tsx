@@ -345,6 +345,14 @@ export function Access({
                     Panduan penilaian <ArrowRight />
                   </button>
                 </div>
+                <a
+                  className="link"
+                  href="/studio/kredit.txt"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Kredit foto dan ikon
+                </a>
               </>
             )}
             {panel === "guide" && <Guide />}

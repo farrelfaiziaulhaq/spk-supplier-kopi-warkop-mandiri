@@ -7,7 +7,8 @@ import {
   Feature,
   Supplier,
 } from "../domain";
-import { Button, Export } from "./controls";
+import { Button } from "./controls";
+import { CsvUpload } from "./csv-upload";
 import type { ReactNode } from "react";
 export type Context = { tab: string; version: number };
 export function Action({
@@ -175,24 +176,15 @@ export function Suppliers({
           <SupplierForm ctx={ctx} />
         </details>
         <details id="impor" open={showImport || !items.length}>
-          <summary>Impor penawaran beserta penilaian</summary>
-          <p>
-            Isi satu baris per supplier dan jenis kopi. Gunakan titik desimal,
-            skor sesuai skala, dan data nyata. Seluruh berkas dibatalkan jika
-            ada baris yang tidak valid.
-          </p>
+          <summary>Impor CSV</summary>
           <Action ctx={ctx} op="csv">
-            <div className="line">
-              <input type="file" accept=".csv" name="csv" required />
-              <Button>Impor CSV</Button>
-              <Export name="templat" rows={[csvHeader(criteria)]} />
-            </div>
+            <CsvUpload
+              template={csvHeader(criteria)}
+              fields={criteria.map(
+                (c) => `${c.criterion_code} · ${c.criterion_name}`,
+              )}
+            />
           </Action>
-          <p>
-            {criteria
-              .map((c) => `${csvKey(c)}: ${c.criterion_name}`)
-              .join(" · ")}
-          </p>
         </details>
       </section>
       <section>

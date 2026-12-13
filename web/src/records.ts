@@ -4,7 +4,6 @@ import {
   check,
   coffees,
   Criterion,
-  csvHeader,
   csvKey,
   Notice,
   validValue,
@@ -116,7 +115,10 @@ export async function readCsv(file: FormDataEntryValue | null) {
     file instanceof File && file.size > 0 && file.size < 900000,
     "Pilih berkas CSV UTF-8 di bawah 900 KB.",
   );
-  const body = await file.text();
+  const body = (await file.text())
+    .replace(/^\uFEFF/, "")
+    .replace(/^sep=[;,]\r?\n/i, "");
+  check(!body.includes("\uFFFD"), "Simpan ulang dari Excel sebagai CSV UTF-8.");
   let rows: string[][];
   try {
     rows = parse(body, {
@@ -129,37 +131,14 @@ export async function readCsv(file: FormDataEntryValue | null) {
     throw new Notice("Format CSV rusak. Cek jumlah kolom dan tanda kutip.");
   }
   const header = (rows.shift() ?? []).map((h) =>
-    h.toLowerCase().replace(/^(c\d+)_.+$/, "$1"),
+    h
+      .trim()
+      .toLowerCase()
+      .replace(/^(c\d+)_.+$/, "$1"),
+  );
+  check(
+    new Set(header).size === header.length,
+    "Ada nama kolom ganda. Gunakan setiap kolom satu kali.",
   );
   return { header, rows };
-}
-export async function importFile(
-  q: DB,
-  criteria: Criterion[],
-  file: FormDataEntryValue | null,
-  user: number,
-) {
-  const { header, rows } = await readCsv(file);
-  const expected = csvHeader(criteria);
-  check(
-    expected.length === header.length &&
-      expected.every((h) => header.includes(h)),
-    "Kolom tidak sesuai kriteria aktif. Unduh templat terbaru.",
-  );
-  check(
-    rows.length > 0 && rows.length <= 1000,
-    "Berkas harus berisi 1–1000 penawaran nyata.",
-  );
-  for (const [i, row] of rows.entries()) {
-    const read = (key: string) => row[header.indexOf(key)] ?? "";
-    try {
-      const id = await supplier(q, read);
-      await assess(q, criteria, id, user, read);
-    } catch (e) {
-      throw new Notice(
-        `Baris ${i + 2}: ${e instanceof Notice ? e.message : "Periksa data dan panjang teks."} Seluruh impor dibatalkan.`,
-      );
-    }
-  }
-  return rows.length;
 }

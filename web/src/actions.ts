@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { compare } from "bcryptjs";
 import { personal } from "./individual";
 import { supplement } from "./supplement";
+import { importFile, planImport } from "./import-csv";
 import {
   configuration,
   db,
@@ -16,16 +17,27 @@ import {
   transaction,
 } from "./db";
 import { check, labels, Notice, rank, User, validValue } from "./domain";
-import {
-  assess,
-  importFile,
-  positive,
-  required,
-  supplier,
-  text,
-} from "./records";
+import { assess, positive, required, supplier, text } from "./records";
 
 const throttle = rateLimit(18);
+export async function previewCsv(file: File) {
+  try {
+    const user = await session();
+    check(
+      user?.role_name === "Admin",
+      "Masuk sebagai Admin untuk mengimpor CSV.",
+    );
+    const { criteria } = await configuration(db);
+    return { summary: (await planImport(db, criteria, file)).summary };
+  } catch (e) {
+    return {
+      error:
+        e instanceof Notice
+          ? e.message
+          : "Gagal memeriksa file. Periksa koneksi dan coba lagi.",
+    };
+  }
+}
 async function write(q: DB, user: User, f: FormData, op: string) {
   const get = (key: string) => text(f, key);
   const uid = user.user_id,
@@ -37,6 +49,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
   );
   const cid = config.config_id;
   let message = "Perubahan tersimpan.";
+  let refreshResults = !["activate", "expert"].includes(op);
   const criterion = criteria.find((c) => c.criterion_id === id);
   let newCriterion = 0;
   switch (op) {
@@ -54,9 +67,12 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       );
       break;
     }
-    case "csv":
-      message = `${await importFile(q, criteria, f.get("csv"), uid)} penawaran dan penilaian diimpor.`;
+    case "csv": {
+      const result = await importFile(q, criteria, f.get("csv"), uid);
+      message = result.message;
+      refreshResults = result.scored;
       break;
+    }
     case "supplement":
       message = await supplement(q, criteria, f.get("csv"));
       break;
@@ -176,7 +192,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
   }
   // Bekukan hasil lama pada konfigurasi lama. Dataset atau bobot baru perlu WP dan pelatihan ulang.
   let version = cid;
-  if (!["activate", "expert"].includes(op)) {
+  if (refreshResults) {
     const edit = op === "weights";
     const method = edit ? get("method") : config.labeling_method;
     const hi = edit ? Number(get("high")) : config.threshold_layak,

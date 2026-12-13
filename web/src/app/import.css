@@ -1,0 +1,121 @@
+.ph-icon {
+  display: inline-block;
+  flex: none;
+  width: 21px;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  transition: transform 0.34s var(--ease);
+}
+.csv-import {
+  margin: 16px 0 6px;
+}
+.file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 136px;
+  padding: 22px;
+  border: 1px dashed #a683d2aa;
+  border-radius: 15px;
+  background:
+    linear-gradient(102deg, #15101eee, #2a193bbc 55%, #110c1ce6),
+    url(/studio/mist.webp) center 56% / cover;
+  cursor: pointer;
+  transition: border-color 0.22s;
+}
+.file-drop:focus-within,
+.file-drop:hover {
+  border-color: var(--accent);
+}
+.file-drop .ph-icon {
+  width: 48px;
+  color: #d8b8ff;
+}
+.file-drop:hover .ph-icon {
+  transform: translateY(-5px);
+}
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-drop b {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.file-drop small {
+  margin-top: 4px;
+  color: #d0c0dd;
+}
+.csv-import p {
+  font-size: 14px;
+  max-width: none;
+  margin: 16px 0;
+}
+.csv-fields {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+  line-height: 1.8;
+}
+.csv-report {
+  animation: arrive 0.3s var(--ease);
+  margin: 18px 0;
+  font-size: 14px;
+}
+.csv-report strong,
+.csv-import .alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.csv-report strong {
+  color: #a2e3c6;
+}
+.csv-import svg {
+  width: 18px;
+  flex: none;
+}
+.csv-import .checking {
+  animation: spin 1s linear infinite;
+}
+.csv-report ul {
+  margin: 12px 0;
+}
+.csv-report li {
+  display: grid;
+  grid-template-columns: minmax(70px, 14%) 1fr auto;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+.csv-report li span {
+  color: var(--muted);
+}
+.csv-report li span:first-child {
+  color: var(--accent);
+}
+@media (max-width: 520px) {
+  .file-drop {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+  .csv-import .between {
+    gap: 10px;
+  }
+  .csv-import .between button,
+  .csv-import .between .line {
+    width: 100%;
+  }
+}

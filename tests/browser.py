@@ -85,6 +85,16 @@ with sync_playwright() as p:
                 template.click()
             with download.value.path().open(encoding="utf-8-sig") as file:
                 assert header == next(csv.reader(file))
+            page.get_by_label("Pilih berkas CSV").set_input_files(
+                {
+                    "name": "templat.csv",
+                    "mimeType": "text/csv",
+                    "buffer": download.value.path().read_bytes(),
+                }
+            )
+            expect(page.locator("#impor [role=alert]")).to_contain_text(
+                "Templat masih kosong"
+            )
         else:
             expect(template).to_have_count(0)
 

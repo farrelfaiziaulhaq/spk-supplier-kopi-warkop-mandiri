@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./access.css";
 @import "./dashboard.css";
+@import "./import.css";
 @font-face {
   font-family: DM;
   src: url(/dm-sans-latin-wght-normal.woff2);
@@ -101,7 +102,7 @@ small {
   content: "";
   width: 31px;
   height: 36px;
-  background: url(/mark.svg) center/contain no-repeat;
+  background: url(/studio/coffee-beans.svg) center/contain no-repeat;
   transition: transform 0.45s var(--ease);
 }
 .brand:hover:before {
@@ -303,7 +304,7 @@ nav a:hover {
   color: white;
   background: #ffffff07;
 }
-nav a:hover svg {
+nav a:hover .ph-icon {
   transform: rotate(-7deg) scale(1.15);
 }
 nav a[aria-current] {

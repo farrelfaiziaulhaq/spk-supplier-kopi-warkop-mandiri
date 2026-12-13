@@ -4,41 +4,30 @@ import Link from "next/link";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Activity,
   BookOpen,
-  ChartNoAxesColumn,
   ChevronRight,
-  CircleCheck,
-  ClipboardList,
-  GraduationCap,
-  PanelsTopLeft,
   PanelLeftClose,
   PanelLeftOpen,
-  ListChecks,
   LogOut,
   MapPin,
-  Network,
-  ScanLine,
-  SlidersHorizontal,
-  Store,
   UserRound,
   X,
 } from "lucide-react";
 import { Button } from "./controls";
 import { submit } from "../actions";
 
-const icons: Record<string, typeof Store> = {
-  beranda: PanelsTopLeft,
-  supplier: Store,
-  kriteria: ListChecks,
-  bobot: SlidersHorizontal,
-  nilai: ClipboardList,
-  validasi: CircleCheck,
-  wp: ChartNoAxesColumn,
-  ml: Network,
-  individu: GraduationCap,
-  audit: Activity,
-  prediksi: ScanLine,
+const icons: Record<string, string> = {
+  beranda: "house-line",
+  supplier: "storefront",
+  kriteria: "list-checks",
+  bobot: "sliders-horizontal",
+  nilai: "clipboard-text",
+  validasi: "seal-check",
+  wp: "chart-bar",
+  ml: "brain",
+  individu: "student",
+  audit: "pulse",
+  prediksi: "scan",
 };
 type Item = { key: string; label: string };
 
@@ -75,6 +64,14 @@ function Guide() {
           Latih model setelah tersedia 60 hasil WP dan 10 keputusan terkait.
           Admin dapat mengaktifkan model terpilih.
         </p>
+        <a
+          href="/studio/kredit.txt"
+          className="link"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Kredit foto dan ikon
+        </a>
       </dialog>
     </>
   );
@@ -120,7 +117,6 @@ export function WorkspaceFrame({
           </div>
           <nav aria-label="Menu utama" id="main-nav">
             {links.map(({ key, label }) => {
-              const Icon = icons[key];
               return (
                 <Link
                   key={key}
@@ -142,7 +138,13 @@ export function WorkspaceFrame({
                       }
                     />
                   )}
-                  <Icon />
+                  <i
+                    aria-hidden="true"
+                    className="ph-icon"
+                    style={{
+                      maskImage: `url(/studio/icons/${icons[key]}.svg)`,
+                    }}
+                  />
                   <span className="nav-label">{label}</span>
                 </Link>
               );

@@ -2,6 +2,8 @@
 
 ## Tampilan gelap dan animasi
 
+Logo tiga biji kopi, ikon Phosphor, foto makro dan kabut: [sumber dan lisensi](public/studio/kredit.txt). Foto makro menggantikan potongan kecil di tengah Beranda. `src/app/csv-upload.tsx` menampilkan hasil pemeriksaan sebelum konfirmasi. `src/import-csv.ts` memvalidasi ulang berkas saat menyimpan dalam transaksi.
+
 `src/app/access.tsx` mengatur tiga slide: **Seleksi Supplier** membuka formulir masuk, **Prediksi Kelayakan** membuka mode publik, dan **Panduan Penilaian** menjelaskan satuan dan peringkat. Gunakan panah, indikator slide, atau geser layar. Tekan Esc untuk menutup dialog. [Motion](https://motion.dev/docs/react-animate-presence) mengatur transisi foto. Pencahayaan tiap slide dan tata letak ponsel ada di `src/app/access.css`.
 
 `src/roast-layout.ts` menyimpan posisi awal, sudut dan ukuran biji. `src/roast-scene.ts` memuat foto transparan sebagai objek pada kamera perspektif [Three.js CSS3DRenderer](https://threejs.org/docs/#CSS3DRenderer). Gerakkan penunjuk di dekat biji untuk melihat responsnya. Gerak berhenti saat dijeda, dialog terbuka, atau tab tersembunyi. Dengan *Reduce Motion*, gambar statis tetap tampil tanpa memuat modul adegan.
