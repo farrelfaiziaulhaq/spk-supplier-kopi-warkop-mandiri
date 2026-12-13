@@ -107,6 +107,8 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
+**Panduan pengguna bergambar** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi per peran dan halaman 18 untuk demonstrasi penambahan kriteria.
+
 **Windows:** setelah clone, klik `demo.cmd` untuk presentasi atau `live.cmd` untuk edit langsung. Gunakan Python 3.12/3.13, Node.js 22/24 + npm dan MySQL Server 8.0. Skrip membuat database privat di port 3317, memasang dependensi dan menjalankan tiga layanan. Buka [aplikasi lokal](http://127.0.0.1:3000) setelah pesan siap. Gunakan akun lokal `admin`, `penilai`, `pimpinan` di `.demo/akun.env`. Tekan Ctrl+C untuk berhenti.
 
 **GitHub:** buka Codespaces lewat tombol di atas, konfirmasi pembuatan dan tunggu port 3000. Pilih **Ports → 3000 → Open in Browser** jika tab tidak terbuka. Setiap Codespace punya database dan akun sendiri. Di GitHub Actions, **Demo Warkop Mandiri** menjalankan pengujian di runner sementara saat PR. Setelah workflow masuk ke branch default, bisa juga lewat **Run workflow**. [Instruksi tim dan pemetaan fitur UAS](docs/live-coding.md).
