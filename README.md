@@ -111,7 +111,9 @@ spk-supplier-kopi-warkop-mandiri/
 
 **Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp)
 
-**CSV:** masuk sebagai Admin lalu klik **Templat CSV** di Beranda. Lengkapi setiap baris dengan penawaran dan hasil pemeriksaan nyata. Pilih **Impor CSV** untuk membuka formulir unggah. Unduh ulang templat jika kriteria aktif berubah.
+**CSV:** di Beranda Admin, pilih **Impor CSV**. Katalog referensi dan draf tanpa nilai mendaftarkan identitas saja. Periksa pratinjau lalu klik **Impor … supplier**. Setelah verifikasi lapangan, isi semua kriteria aktif di templat dengan kode, nama dan jenis yang sama. Pilih **Simpan … penilaian**. Gunakan menu Penilaian untuk memperbarui penilaian yang sudah ada.
+
+**VM kelompok:** lihat [deployment privat via VPN](deploy/README.md). Akun dan data di VM terpisah dari laptop.
 
 Pada **Seleksi Supplier**, klik **Masuk tim**. Untuk memeriksa penawaran tanpa akun, pilih **Prediksi publik**. Gunakan tombol panah atau geser ke slide ketiga untuk membuka **Panduan penilaian**.
 
