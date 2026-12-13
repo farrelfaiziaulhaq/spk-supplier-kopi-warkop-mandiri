@@ -6,7 +6,9 @@ Direktori ini berisi layanan khusus Machine Learning yang dipanggil oleh aplikas
 - `POST /api/ml/predict` — Inferensi cepat untuk **Mode Pengguna Publik** menggunakan model aktif dan validasi `feature_schema`.
 - `GET /api/ml/health` — Cek status layanan dan model aktif.
 
-## Rencana Instalasi Lokal
+## Instalasi lokal
+
+`demo.cmd` dan `live.cmd` mengatur lingkungan otomatis. Untuk menjalankan terpisah, atur `MYSQL_*` dan `ML_SERVICE_KEY` (acak minimal 32 karakter, sama dengan server Next.js) di `.env` root. Hanya kesehatan layanan yang dapat dibaca tanpa header internal. `app/main.py` memuat `schema`, `vector`, `dataset`, `algorithms`, `train`, `evaluate`, `predict`. Lihat [alur demo](../docs/live-coding.md).
 ```bash
 python -m venv .venv
 .venv\Scripts\activate

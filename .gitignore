@@ -9,6 +9,9 @@ web/node_modules/
 web/.next/
 web/out/
 web/build/
+web/next-env.d.ts
+web/*.tsbuildinfo
+.demo/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*

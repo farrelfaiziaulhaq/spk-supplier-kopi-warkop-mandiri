@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulasi bobot · Warkop Mandiri</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="simulasi.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="assets/mark.svg" alt="" width="40" height="40">Warkop Mandiri</div>
+      <nav aria-label="Ruang kerja">
+        <a href="#simulasi" aria-current="page"><i style="--icon:url(assets/sliders-horizontal.svg)"></i>Simulasi</a>
+        <a href="#bandingkan"><i style="--icon:url(assets/chart-no-axes-column.svg)"></i>Bandingkan</a>
+        <a href="#kriteria"><i style="--icon:url(assets/book-open.svg)"></i>Kriteria</a>
+      </nav>
+      <button id="guide"><i style="--icon:url(assets/circle-help.svg)"></i>Panduan</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="eyebrow">Weighted Product</div>
+      <h1>Simulasi bobot</h1>
+      <p id="subtitle">Atur prioritas pemilihan supplier tanpa mengubah bobot acuan.</p>
+      <img src="assets/ranting.svg" alt="" class="art">
+    </div>
+    <div class="workspace">
+      <section class="panel left" aria-label="Ruang kerja bobot">
+        <div id="editor">
+          <div class="heading">
+            <h2>Bobot kriteria</h2>
+            <button id="reset"><i style="--icon:url(assets/rotate-ccw.svg)"></i>Atur ulang</button>
+          </div>
+          <div id="rows"></div>
+          <div class="actions">
+            <div class="preset">
+              <select id="preset" aria-label="Pilih susunan bobot">
+                <option value="base">Acuan v1.1</option>
+                <option value="proposal">Usulan tim</option>
+                <option value="custom" disabled>Kustom</option>
+              </select>
+              <i style="--icon:url(assets/chevron-down.svg)"></i>
+            </div>
+            <a class="primary" href="#bandingkan">Bandingkan<i style="--icon:url(assets/arrow-right.svg)"></i></a>
+          </div>
+          <span id="message" role="status"></span>
+        </div>
+        <div id="comparison" hidden>
+          <div class="heading"><h2>Acuan vs. simulasi</h2><button class="edit">Edit bobot</button></div>
+          <div class="pair key"><span><b></b>Acuan v1.1</span><span><b></b>Simulasi</span></div>
+          <div id="pairs"></div>
+          <p id="changes"></p>
+        </div>
+        <div id="glossary" hidden>
+          <div class="heading"><h2>Pedoman v1.1</h2><button class="edit">Edit bobot</button></div>
+          <div id="definitions"></div>
+          <p class="note">Usulan tim mengubah bobot untuk simulasi saja. Rubrik kualitas 1–3 masih menunggu konfirmasi pemilik.</p>
+        </div>
+      </section>
+      <section class="panel summary" aria-labelledby="composition">
+        <div class="heading">
+          <h2 id="composition">Komposisi bobot</h2>
+          <button id="export" title="Unduh CSV bobot" aria-label="Unduh CSV bobot"><i style="--icon:url(assets/download.svg)"></i></button>
+        </div>
+        <div class="plot">
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 220 220" id="chart"></svg>
+            <div class="readout"><strong>100%</strong><span>Total bobot</span></div>
+          </div>
+          <ul id="legend" aria-label="Hasil normalisasi"></ul>
+        </div>
+      </section>
+    </div>
+    <footer><span>Warkop Mandiri <span aria-hidden="true">/</span> Malang</span> <span>Simulasi lokal · Bobot dinormalisasi otomatis</span></footer>
+  </main>
+  <dialog aria-labelledby="helpTitle">
+    <div class="heading"><h2 id="helpTitle">Panduan simulasi</h2><button id="close" aria-label="Tutup"><i style="--icon:url(assets/x.svg)"></i></button></div>
+    <h3>1. Pilih titik awal</h3>
+    <p>Acuan v1.1 mengikuti konfigurasi proyek. Pilih “Usulan tim” untuk mencoba bobot hasil diskusi yang belum disahkan pemilik.</p>
+    <h3>2. Atur prioritas</h3>
+    <p>Geser atau ketik 1–100 poin per kriteria. Makin besar angkanya, makin besar pengaruhnya. Untuk menghitung persentase, setiap bobot dibagi jumlah seluruh poin.</p>
+    <h3>3. Bandingkan dengan acuan</h3>
+    <p>Lihat selisih dalam poin persentase. Angka tampilan dibulatkan. Simulasi ini tidak menghitung peringkat supplier. Unduh CSV sebelum menutup atau memuat ulang halaman.</p>
+  </dialog>
+</body>
+</html>

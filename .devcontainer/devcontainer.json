@@ -1,0 +1,11 @@
+{
+  "name": "Warkop Mandiri",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {"ghcr.io/devcontainers/features/node:1": {"version":"24"}},
+  "forwardPorts": [3000],
+  "portsAttributes": {"3000":{"label":"Warkop Mandiri","onAutoForward":"openBrowser"}},
+  "otherPortsAttributes": {"onAutoForward":"ignore"},
+  "postCreateCommand": "bash scripts/codespaces.sh setup",
+  "postStartCommand": "bash scripts/codespaces.sh start",
+  "waitFor": "postCreateCommand"
+}

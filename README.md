@@ -2,6 +2,8 @@
 
 # SPK Weighted Product & Sistem Prediksi Kelayakan Supplier Biji Kopi
 
+[**▶ Buka aplikasi di GitHub Codespaces**](https://codespaces.new/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri?ref=feat%2Faplikasi-demo) · [**Runner otomatis**](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/actions/workflows/demo.yml) · [**Peta live coding**](docs/live-coding.md)
+
 **Studi Kasus: Warkop Mandiri — Kota Malang**  
 *Sistem Pendukung Keputusan Multi-Kriteria (Weighted Product) yang Naik Kelas Menjadi Sistem Prediksi Berbasis Machine Learning (Decision Tree & Backpropagation Neural Network)*
 
@@ -104,6 +106,12 @@ spk-supplier-kopi-warkop-mandiri/
 ---
 
 ## Quick Start
+
+**Windows:** setelah clone, klik `demo.cmd` untuk presentasi atau `live.cmd` untuk edit langsung. Gunakan Python 3.12/3.13, Node.js 22/24 + npm dan MySQL Server 8.0. Skrip membuat database privat di port 3317, memasang dependensi dan menjalankan tiga layanan. Buka [aplikasi lokal](http://127.0.0.1:3000) setelah pesan siap. Gunakan akun lokal `admin`, `penilai`, `pimpinan` di `.demo/akun.env`. Tekan Ctrl+C untuk berhenti.
+
+**GitHub:** buka Codespaces lewat tombol di atas, konfirmasi pembuatan dan tunggu port 3000. Pilih **Ports → 3000 → Open in Browser** jika tab tidak terbuka. Setiap Codespace punya database dan akun sendiri. Di GitHub Actions, **Demo Warkop Mandiri** menjalankan pengujian di runner sementara saat PR. Setelah workflow masuk ke branch default, bisa juga lewat **Run workflow**. [Instruksi tim dan pemetaan fitur UAS](docs/live-coding.md).
+
+Langkah manual di bawah bersifat opsional. Docker memakai database berbeda dari peluncur demo.
 
 ### 1. Clone Repositori & Cek Validasi Lokal
 ```bash

@@ -1,20 +1,5 @@
-# Web Application (Next.js + TypeScript + MySQL)
+# Next.js · Warkop Mandiri
 
-Direktori ini berisi aplikasi web utama yang menangani:
-- **Autentikasi & RBAC** (`Admin`, `Penilai`, `Pimpinan`)
-- **Master Data Dinamis** (`suppliers`, `criteria`, `weight_configs`, `weight_details`, `rating_scales`, Import CSV)
-- **Penilaian Supplier & Validasi Manual Narasumber**
-- **Mesin Perhitungan SPK Weighted Product** (per segmen jenis kopi Arabika/Robusta, auto-labeling, simulasi bobot)
-- **Antarmuka Pelatihan/Evaluasi ML & Mode Pengguna Publik** (terhubung ke `ml-service/` via HTTP REST API)
-- **Ekspor Laporan PDF & CSV**
+Mulai dari `../live.cmd` di Windows. Baca [peta modul](../docs/live-coding.md) untuk berpindah dari menu ke fungsi. `src/app/page.tsx` menentukan tampilan; `src/actions.ts` memeriksa peran sebelum menulis; `src/db.ts` membaca MySQL. `src/domain.ts` dan `src/individual.ts` bisa diuji tanpa database dengan `npm test`.
 
-## Rencana Inisialisasi
-```bash
-npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir
-```
-Konfigurasi `.env.local`:
-```env
-DATABASE_URL="mysql://root:@localhost:3306/spk_supplier_kopi"
-ML_SERVICE_URL="http://127.0.0.1:8000"
-JWT_SECRET="ganti-dengan-secret-panjang"
-```
+Pengecekan dari folder ini: `npm ci`, `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run build`. Untuk konfigurasi mandiri, gunakan variabel `MYSQL_*`, `ML_SERVICE_URL`, `ML_SERVICE_KEY`, `JWT_SECRET` seperti `.env.example`. Jangan gunakan hash placeholder di seed. Launcher menginisialisasi akun lokal sendiri.

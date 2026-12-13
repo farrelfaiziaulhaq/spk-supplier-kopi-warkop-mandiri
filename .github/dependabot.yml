@@ -14,10 +14,9 @@ updates:
     commit-message:
       prefix: "chore(deps)"
 
-  # Aktifkan blok di bawah ini segera setelah web/package.json diinisialisasi:
-  # - package-ecosystem: "npm"
-  #   directory: "/web"
-  #   schedule:
-  #     interval: "weekly"
-  #   commit-message:
-  #     prefix: "chore(deps)"
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
