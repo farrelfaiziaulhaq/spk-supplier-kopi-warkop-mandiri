@@ -107,9 +107,9 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
-**Panduan pengguna bergambar v1.2** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.2.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi per peran dan halaman 18 untuk demonstrasi penambahan kriteria.
+**Panduan pengguna bergambar v1.3** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.3.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi, halaman 9 untuk riset harga, 11–15 untuk validasi dan ML, serta 18 untuk penambahan kriteria.
 
-**Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp)
+**Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp) · [Model ML](docs/ui/model-ml.webp) · [Kelengkapan data](docs/ui/kelengkapan-ml.webp)
 
 **Sekali impor:** di Beranda Admin, pilih **Impor CSV** dan periksa pratinjau. Katalog tanpa nilai hanya mendaftarkan identitas. Untuk [Riset harga](docs/ui/riset-harga.webp), gunakan templat dengan kolom tambahan `mode` berisi `riset` di semua baris, kemudian klik **Impor & lihat hasil**. Simulasi memakai harga/kg dan MOQ dengan bobot aktif yang dinormalisasi ulang. Baris yang tidak dapat dibandingkan muncul di **Perlu dicek**. Unggah ulang untuk memperbarui draf yang sama.
 
