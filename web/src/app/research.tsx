@@ -7,7 +7,10 @@ import type { researchData } from "../research";
 import { Export } from "./controls";
 import { Table } from "./forms";
 
-type Report = Awaited<ReturnType<typeof researchData>>;
+type Report = Pick<
+  Awaited<ReturnType<typeof researchData>>,
+  "rows" | "weights"
+>;
 const rupiah = (n: number) =>
   "Rp" + n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 export function Research({

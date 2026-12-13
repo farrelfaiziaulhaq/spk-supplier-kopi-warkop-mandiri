@@ -16,7 +16,7 @@ import {
   startSession,
   transaction,
 } from "./db";
-import { check, Notice, rank, User, validValue } from "./domain";
+import { check, Notice, rank, User, completeFor } from "./domain";
 import {
   assess,
   ownerDecision,
@@ -58,7 +58,9 @@ async function write(q: DB, user: User, f: FormData, op: string) {
   const cid = config.config_id;
   let message = "Perubahan tersimpan.";
   let destination = get("tab");
-  let refreshResults = !["activate", "expert"].includes(op);
+  let refreshResults = !["activate", "expert", "supplier", "remove"].includes(
+    op,
+  );
   const criterion = criteria.find((c) => c.criterion_id === id);
   let newCriterion = 0;
   switch (op) {
@@ -258,12 +260,15 @@ async function write(q: DB, user: User, f: FormData, op: string) {
             c.criterion_id,
           ],
         );
-    if (op === "wp" || op === "csv") {
-      const items = await latest(q);
-      check(items.length, "Belum ada penilaian supplier.");
-      for (const item of items)
-        for (const c of criteria) validValue(c, item.values[c.criterion_code]);
-      const ranked = rank(items, criteria, config);
+    // Reread the new version after editing weights, criteria or scales.
+    const active = await configuration(q);
+    const items = await latest(q);
+    const ready =
+      items.length > 0 && items.every((a) => completeFor(a, active.criteria));
+    if (op === "wp" || op === "csv")
+      check(ready, "Penilaian terbaru belum lengkap. Periksa kriteria aktif.");
+    if (ready) {
+      const ranked = rank(items, active.criteria, active.config);
       for (const r of ranked)
         await q.run(
           "INSERT INTO wp_results(assessment_id,config_id,coffee_type_scope,vector_s,vector_v,rank_position,eligibility_label) VALUES(?,?,?,?,?,?,?)",
@@ -277,10 +282,27 @@ async function write(q: DB, user: User, f: FormData, op: string) {
             r.eligibility_label,
           ],
         );
-      message =
-        (op === "csv" ? message + " " : "") +
-        `${ranked.length} penilaian diperingkat per jenis kopi.`;
+      message += ` ${ranked.length} penilaian diperingkat per jenis kopi.`;
+    } else if (items.length) {
+      message += " WP menunggu kelengkapan kriteria aktif.";
     }
+  }
+  let train = false;
+  if (user.role_name === "Admin" && (refreshResults || op === "expert")) {
+    const [progress] = await q.list<{
+      total: number;
+      classes: number;
+      decisions: number;
+      trained: number;
+    }>(
+      `SELECT COUNT(*) AS total,COUNT(DISTINCT w.eligibility_label) AS classes,COUNT(v.assessment_id) AS decisions,(SELECT COUNT(*) FROM ml_experiments WHERE config_id=?) AS trained FROM wp_results w LEFT JOIN expert_validations v USING(assessment_id) WHERE w.config_id=?`,
+      [version, version],
+    );
+    train =
+      progress.total >= 60 &&
+      progress.classes >= 2 &&
+      progress.decisions >= 10 &&
+      !progress.trained;
   }
   await q.run(
     "INSERT INTO audit_logs(user_id,action,entity_name,entity_id,details) VALUES(?,?,?,?,?)",
@@ -292,7 +314,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       JSON.stringify({ config_id: version }),
     ],
   );
-  return { message, destination };
+  return { message, destination, train, version };
 }
 
 export async function submit(f: FormData) {
@@ -348,6 +370,20 @@ export async function submit(f: FormData) {
         const saved = await transaction((q) => write(q, user, f, op));
         msg = saved.message;
         tab = saved.destination;
+        // FastAPI reads committed WP rows. A service failure must not cause a second import.
+        if (saved.train) {
+          try {
+            const result = await ml("train", {
+              user_id: user.user_id,
+              config_id: saved.version,
+              both_ratios: true,
+            });
+            msg += ` ${result.message} Lihat Model ML.`;
+          } catch {
+            msg +=
+              " WP tersimpan. Pelatihan belum berhasil; coba lagi dari Model ML tanpa impor ulang.";
+          }
+        }
       }
     }
   } catch (e) {

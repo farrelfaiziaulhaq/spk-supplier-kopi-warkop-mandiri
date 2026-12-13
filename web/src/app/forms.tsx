@@ -73,14 +73,24 @@ export function Coffee({ value }: { value?: string }) {
     </label>
   );
 }
-export function Fields({ fields }: { fields: Feature[] }) {
+export function Fields({
+  fields,
+  values = {},
+}: {
+  fields: Feature[];
+  values?: Record<string, number>;
+}) {
   return (
     <div className="grid-fields">
       {fields.map((c) => (
         <label key={c.criterion_code}>
           {c.criterion_name} {c.unit && `(${c.unit})`}
           {c.input_mode === "Scale" ? (
-            <select name={csvKey(c)} required defaultValue="">
+            <select
+              name={csvKey(c)}
+              required
+              defaultValue={values[c.criterion_code] ?? ""}
+            >
               <option value="" disabled>
                 {c.scales.length ? "Pilih skor" : "Skala belum tersedia"}
               </option>
@@ -98,6 +108,7 @@ export function Fields({ fields }: { fields: Feature[] }) {
               min={c.min_value}
               max={c.max_value ?? undefined}
               placeholder={`Min. ${c.min_value}`}
+              defaultValue={values[c.criterion_code] ?? ""}
               name={csvKey(c)}
             />
           )}
@@ -319,7 +330,7 @@ export function Criteria({
       <h2>{criteria.length} kriteria aktif</h2>
       <p>
         Cost: makin rendah makin baik. Benefit: makin tinggi makin baik. Setelah
-        perubahan, lengkapi penilaian dan hitung ulang WP.
+        perubahan, WP dihitung otomatis jika semua nilai sudah lengkap.
       </p>
       <details>
         <summary>Tambah kriteria</summary>

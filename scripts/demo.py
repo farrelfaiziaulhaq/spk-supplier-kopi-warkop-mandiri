@@ -154,11 +154,12 @@ def provision(db, config):
     (HOME / "ready").touch()
 
 
-def wait_ready(children):
-    for url, marker in [
+def wait_ready(children, *, ml_only=False):
+    endpoints = [
         ("http://127.0.0.1:8000/api/ml/health", b'"ok"'),
         ("http://127.0.0.1:3000/?tab=prediksi", b"Prediksi kelayakan"),
-    ]:
+    ]
+    for url, marker in endpoints[:1] if ml_only else endpoints:
         for _ in range(100):
             if any(p.poll() is not None for p in children):
                 raise RuntimeError("Layanan berhenti saat persiapan.")
@@ -192,6 +193,7 @@ def run():
         "OPENBLAS_NUM_THREADS": "1",
         "OMP_NUM_THREADS": "1",
         "NEXT_TELEMETRY_DISABLED": "1",
+        "WM_DEMO_CATALOG": os.getenv("WM_DEMO_CATALOG", "1"),
     }
     for key in ("JWT_SECRET", "ML_SERVICE_KEY", "MYSQL_PASSWORD"):
         env[key] = config[key]
@@ -233,6 +235,8 @@ def run():
                 env=env,
             )
         )
+        # Match Compose startup order: the catalog hook needs a ready application database.
+        wait_ready(children, ml_only=True)
         children.append(
             subprocess.Popen(
                 [

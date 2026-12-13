@@ -22,6 +22,13 @@ import { Beans } from "./beans";
 
 type Summary = {
   drafts: number;
+  preview: {
+    coffee: string;
+    name: string;
+    position: number;
+    price: number;
+    score: number;
+  }[];
   role: Role;
   version: number;
   total: number;
@@ -50,7 +57,7 @@ function nextTask({
   model,
 }: Summary) {
   if (role === "Penilai") return ["nilai", "Buka Penilaian"];
-  if (drafts && !complete) return ["riset", "Lihat hasil riset"];
+  if (drafts && !complete) return ["wp", "Lihat peringkat"];
   if (role === "Admin") {
     if (total > complete) return ["nilai", "Buka Penilaian"];
     if (total < 60) return ["supplier", "Buka Supplier"];
@@ -95,11 +102,13 @@ function Progress({ data }: { data: Summary }) {
             href: "validasi",
           },
           {
-            title: "Hasil WP",
+            title: data.preview.length ? "WP harga" : "Hasil WP",
             icon: ChartNoAxesColumn,
-            n: ranked,
+            n: ranked || data.preview.length,
             goal: 0,
-            info: "Peringkat untuk konfigurasi aktif dihitung terpisah untuk Arabika dan Robusta.",
+            info: data.preview.length
+              ? `${data.preview.length} dari ${data.drafts} penawaran memiliki harga dan minimum pembelian yang bisa dibandingkan.`
+              : "Peringkat untuk konfigurasi aktif dihitung terpisah untuk Arabika dan Robusta.",
             href: "wp",
           },
         ]),
@@ -160,6 +169,9 @@ export function Dashboard(data: Summary) {
     (r) => filter === "Semua" || r.coffee === filter,
   );
   const [tab, action] = nextTask(data);
+  const top = data.preview.filter(
+    (r) => r.position <= 3 && (filter === "Semua" || r.coffee === filter),
+  );
   return (
     <div className="overview">
       <section className="overview-head" data-paused={paused}>
@@ -197,7 +209,11 @@ export function Dashboard(data: Summary) {
       <Progress data={data} />
       <section className="recent">
         <div className="between">
-          <h2>Penilaian terbaru</h2>
+          <h2>
+            {data.preview.length
+              ? "Tiga teratas per jenis · WP harga"
+              : "Penilaian terbaru"}
+          </h2>
           <div
             className="coffee-tabs"
             role="group"
@@ -223,7 +239,18 @@ export function Dashboard(data: Summary) {
           </div>
         </div>
         <div className="recent-results" aria-live="polite" key={filter}>
-          {rows.length ? (
+          {top.length ? (
+            <Table
+              head={["Jenis", "Posisi", "Supplier", "Harga/kg", "Vektor V"]}
+              rows={top.map((r) => [
+                r.coffee,
+                r.position,
+                r.name,
+                "Rp" + r.price.toLocaleString("id-ID"),
+                r.score.toFixed(6),
+              ])}
+            />
+          ) : rows.length ? (
             <Table
               head={["Supplier", "Jenis kopi", "Tanggal", ...data.columns]}
               rows={rows.map((r) => [r.name, r.coffee, r.date, ...r.scores])}

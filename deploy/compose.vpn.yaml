@@ -55,6 +55,7 @@ services:
     environment:
       <<: *app
       ML_SERVICE_URL: http://ml:8000
+      WM_DEMO_CATALOG: ${WM_DEMO_CATALOG:-1}
       JWT_SECRET: ${JWT_SECRET:?Kunci sesi belum dibuat}
     ports:
       - "${VPN_IP:?Pilih alamat privat VM}:3000:3000"

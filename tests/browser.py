@@ -109,15 +109,44 @@ with sync_playwright() as p:
             "(links)=>links.map(link=>new URL(link.href).searchParams.get('tab'))"
         )
         assert ("riset" in links) == (role != "penilai")
+        research_count = 0
         for link in links:
             visit(link)
             expect(page.locator("main section").first).to_be_visible()
             if link == "riset" and page.locator(".market").count():
+                research_count = int(page.locator(".market h2").inner_text().split()[0])
                 page.locator(".market .coffee-tabs button").nth(1).click()
                 expect(page.locator(".market section")).to_contain_text("· Robusta")
                 expect(page.locator(".market").get_by_text("Impor CSV")).to_have_count(
                     int(role == "admin")
                 )
+            if (
+                link == "wp"
+                and research_count
+                and not page.locator(".official-wp").count()
+            ):
+                expect(page.locator(".research-wp tbody tr")).to_have_count(
+                    research_count
+                )
+                expect(page.locator("main")).not_to_contain_text(
+                    "Belum ada data untuk ditampilkan."
+                )
+                expect(
+                    page.get_by_role("button", name="Hitung peringkat")
+                ).to_have_count(0)
+                with page.expect_download() as download:
+                    page.locator(".research-wp").get_by_role(
+                        "button", name="CSV", exact=True
+                    ).click()
+                with download.value.path().open(encoding="utf-8-sig") as f:
+                    ranked = list(csv.DictReader(f))
+                assert len(ranked) == research_count
+                for kind in {row["Jenis"] for row in ranked}:
+                    group = [row for row in ranked if row["Jenis"] == kind]
+                    assert [int(row["Peringkat"]) for row in group] == list(
+                        range(1, len(group) + 1)
+                    )
+                    assert abs(sum(float(row["Vektor V"]) for row in group) - 1) < 1e-9
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 link
             )

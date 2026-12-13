@@ -8,7 +8,7 @@ import {
   labels,
   Supplier,
   User,
-  validValue,
+  completeFor,
 } from "../domain";
 import { Button, Export, Predict, Weights } from "./controls";
 import { WorkspaceFrame } from "./shell";
@@ -16,7 +16,8 @@ import { Access } from "./access";
 import { Action, Coffee, Criteria, Fields, Suppliers, Table } from "./forms";
 import { Models, Ranking } from "./reports";
 import { Research } from "./research";
-import { researchData } from "../research";
+import { researchData, researchDrafts } from "../research";
+import { AssessmentEntry } from "./assessment-entry";
 import { Individual, Run } from "./individual";
 
 const menu = {
@@ -84,11 +85,12 @@ export default async function Page({
     role = user?.role_name ?? "Publik";
   const allowed = pages[role];
   const tab = allowed.find((t) => t === requested) ?? allowed[0];
-  const message = msg && (
-    <p className={failed === "1" ? "alert error" : "alert"} role="status">
-      {msg}
-    </p>
-  );
+  const message = msg &&
+    !(tab === "wp" && msg === "Belum ada penilaian supplier.") && (
+      <p className={failed === "1" ? "alert error" : "alert"} role="status">
+        {msg}
+      </p>
+    );
   if (!user)
     return (
       <Access
@@ -173,14 +175,12 @@ async function Workspace({
   const { criteria, config } = await configuration(db);
   const ctx = { tab, version: config.config_id };
   const admin = user.role_name === "Admin";
-  if (tab === "riset")
-    return (
-      <Research admin={admin} {...await researchData(db, criteria, config)} />
-    );
+  if (tab === "riset") {
+    const { rows, weights } = await researchData(db, criteria, config);
+    return <Research admin={admin} rows={rows} weights={weights} />;
+  }
   if (tab === "wp")
-    return (
-      <Ranking ctx={ctx} criteria={criteria} method={config.labeling_method} />
-    );
+    return <Ranking ctx={ctx} criteria={criteria} config={config} />;
   if (tab === "ml")
     return <Models ctx={ctx} admin={admin} criteria={criteria} />;
   if (tab === "audit") {
@@ -243,28 +243,35 @@ async function Workspace({
       />
     );
   }
-  const complete = items.filter((a) =>
-    criteria.every((c) => {
-      try {
-        validValue(c, a.values[c.criterion_code]);
-        return true;
-      } catch {
-        return false;
-      }
-    }),
-  );
-  if (tab === "bobot")
+  const complete = items.filter((a) => completeFor(a, criteria));
+  if (tab === "bobot") {
+    const research = complete.length
+      ? null
+      : await researchData(db, criteria, config);
     return (
       <Action ctx={ctx} op="weights">
         <Weights
           key={ctx.version}
           criteria={criteria}
           items={complete}
+          research={research?.eligible ?? []}
           config={config}
         />
       </Action>
     );
+  }
   if (tab === "nilai") {
+    const drafts = await researchDrafts(db);
+    const entries = suppliers.map((s) => {
+      const last = items.find((a) => a.supplier_id === s.supplier_id);
+      const draft = drafts.find((a) => a.supplier_id === s.supplier_id);
+      return {
+        id: s.supplier_id,
+        label: `${s.supplier_code} · ${s.supplier_name} · ${s.coffee_type}${last && completeFor(last, criteria) ? "" : " · Perlu dinilai"}`,
+        values: last?.values ?? draft?.values ?? {},
+        origin: last ? "penilaian terakhir" : draft ? "draf riset" : "",
+      };
+    });
     const gaps = criteria
       .map((c) => ({
         code: c.criterion_code,
@@ -316,46 +323,46 @@ async function Workspace({
           <h2>Pemeriksaan penawaran</h2>
           {suppliers.length ? (
             <Action op="assess" ctx={ctx}>
-              <label>
-                Supplier
-                <select name="id" defaultValue="" required>
-                  <option value="" disabled>
-                    Pilih supplier
-                  </option>
-                  {suppliers.map((s) => (
-                    <option key={s.supplier_id} value={s.supplier_id}>
-                      {s.supplier_code} · {s.supplier_name} · {s.coffee_type}
-                      {complete.some((a) => a.supplier_id === s.supplier_id)
-                        ? ""
-                        : " · Perlu dinilai"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Fields fields={criteria} />
-              <label>
-                Catatan
-                <input name="notes" />
-              </label>
-              <Button>Simpan penilaian</Button>
+              <AssessmentEntry entries={entries} criteria={criteria} />
             </Action>
           ) : (
             <p>Admin perlu menambahkan supplier terlebih dahulu.</p>
           )}
         </section>
         <section>
-          <h2>Riwayat harga dan nilai</h2>
-          <Table
-            head={["Tanggal", "Kode", "Kopi", "Nilai", "Penilai", "Catatan"]}
-            rows={history.map((h) => [
-              h.assessment_date,
-              h.supplier_code,
-              h.coffee_type,
-              h.scores,
-              h.full_name,
-              h.notes,
-            ])}
-          />
+          <h2>
+            {history.length || !drafts.length
+              ? "Riwayat harga dan nilai"
+              : "Draf riset · " + drafts.length}
+          </h2>
+          {!history.length && drafts.length ? (
+            <Table
+              head={[
+                "Kode",
+                "Supplier",
+                "Jenis",
+                ...criteria.map((c) => c.criterion_code),
+              ]}
+              rows={drafts.map((d) => [
+                d.supplier_code,
+                d.supplier_name,
+                d.coffee_type,
+                ...criteria.map((c) => d.values[c.criterion_code] ?? "—"),
+              ])}
+            />
+          ) : (
+            <Table
+              head={["Tanggal", "Kode", "Kopi", "Nilai", "Penilai", "Catatan"]}
+              rows={history.map((h) => [
+                h.assessment_date,
+                h.supplier_code,
+                h.coffee_type,
+                h.scores,
+                h.full_name,
+                h.notes,
+              ])}
+            />
+          )}
         </section>
       </>
     );
@@ -441,8 +448,30 @@ async function Workspace({
     [ctx.version],
   );
   // Hanya kirim kolom yang tampil, tanpa kontak supplier atau jawaban pemilik.
+  const preview =
+    stats.drafts && !stats.wp && !items.length && user.role_name !== "Penilai"
+      ? (await researchData(db, criteria, config)).rows
+          .flatMap((r) =>
+            r.position === null
+              ? []
+              : [
+                  {
+                    coffee: r.type,
+                    name: r.name,
+                    position: r.position,
+                    price: r.price!,
+                    score: r.score!,
+                  },
+                ],
+          )
+          .sort(
+            (a, b) =>
+              a.coffee.localeCompare(b.coffee) || a.position - b.position,
+          )
+      : [];
   return (
     <Dashboard
+      preview={preview}
       role={user.role_name}
       drafts={user.role_name === "Penilai" ? 0 : stats.drafts}
       version={ctx.version}

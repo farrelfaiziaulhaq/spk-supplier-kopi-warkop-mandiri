@@ -12,17 +12,21 @@ type Draft = Assessment & { notes: string };
 
 // Hanya biaya awal yang dapat dibandingkan setara pada katalog. Gunakan mesin
 // WP yang sama, tanpa menyimpan label simulasi ke hasil atau data latih.
-export async function researchData(
-  db: DB,
-  criteria: Criterion[],
-  config: Config,
-) {
+export async function researchDrafts(db: DB) {
   const drafts =
     await db.list<Draft>(`SELECT s.*,a.assessment_id,a.assessment_date,a.notes,
    (SELECT JSON_OBJECTAGG(c.criterion_code,d.numeric_value) FROM assessment_details d
      JOIN criteria c USING(criterion_id) WHERE d.assessment_id=a.assessment_id) AS \`values\`
    FROM suppliers s JOIN assessments a ON a.assessment_id=(SELECT MAX(assessment_id) FROM assessments
     WHERE supplier_id=s.supplier_id AND status='Draft' AND notes LIKE '[Riset CSV] %') ORDER BY s.supplier_id`);
+  return drafts.map((d) => ({ ...d, values: d.values ?? {} }));
+}
+export async function researchData(
+  db: DB,
+  criteria: Criterion[],
+  config: Config,
+) {
+  const drafts = await researchDrafts(db);
   const costs = criteria.filter(
     (c) =>
       ["C1", "C5"].includes(c.criterion_code) &&
@@ -55,6 +59,7 @@ export async function researchData(
       price: item?.values.C1 ?? null,
       minimum: item?.values.C5 ?? null,
       position: item?.rank_position ?? null,
+      vectorS: item?.vector_s ?? null,
       score: item?.vector_v ?? null,
       notes: notes.join(" "),
       url: /^https?:\/\//i.test(url) ? url : null,
@@ -62,6 +67,8 @@ export async function researchData(
   });
   return {
     rows,
+    eligible,
+    costs,
     weights: weights
       .map(
         (w, j) =>

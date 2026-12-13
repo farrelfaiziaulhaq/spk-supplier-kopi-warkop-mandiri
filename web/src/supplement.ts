@@ -38,5 +38,5 @@ export async function supplement(
     }
     remaining.delete(code);
   }
-  return `${rows.length} nilai ${field.criterion_code} dilengkapi. Hitung ulang peringkat.`;
+  return `${rows.length} nilai ${field.criterion_code} dilengkapi.`;
 }

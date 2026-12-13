@@ -133,10 +133,12 @@ export function Weights({
   criteria,
   config,
   items,
+  research,
 }: {
   criteria: Criterion[];
   config: Config;
   items: Assessment[];
+  research: Assessment[];
 }) {
   const source = criteria.map((c) => c.weight_value),
     acuan = normalize(source);
@@ -162,12 +164,12 @@ export function Weights({
     if (Number.isFinite(n) && n >= 0.0001 && n < 1000000)
       set(weights.map((w, j) => (j === i ? n : w)));
   }
+  const preview = !items.length && research.length > 0;
+  const fields = criteria
+    .map((c, i) => ({ ...c, weight_value: weights[i] }))
+    .filter((c) => !preview || ["C1", "C5"].includes(c.criterion_code));
   const trial = comparing
-    ? rank(
-        items,
-        criteria.map((c, i) => ({ ...c, weight_value: weights[i] })),
-        config,
-      )
+    ? rank(preview ? research : items, fields, config)
     : [];
   return (
     <>
@@ -328,21 +330,32 @@ export function Weights({
       </div>
       {comparing && (
         <section>
-          <h2>Simulasi · {items.length} penilaian lengkap</h2>
+          <h2>
+            Simulasi ·{" "}
+            {preview
+              ? `${research.length} penawaran riset`
+              : `${items.length} penilaian lengkap`}
+          </h2>
           <p>
-            Perbandingan menggunakan aturan label aktif. Hasil simulasi tidak
-            disimpan.
+            {preview
+              ? "Harga (C1) dan minimum pembelian (C5) dinormalisasi ulang. Ubah kedua bobot untuk melihat pengaruhnya."
+              : "Perbandingan menggunakan aturan label aktif. Hasil simulasi tidak disimpan."}
           </p>
           {trial.length > 0 && (
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    {["Jenis", "Posisi", "Supplier", "S", "V", "Keputusan"].map(
-                      (h) => (
-                        <th key={h}>{h}</th>
-                      ),
-                    )}
+                    {[
+                      "Jenis",
+                      "Posisi",
+                      "Supplier",
+                      "S",
+                      "V",
+                      ...(preview ? [] : ["Keputusan"]),
+                    ].map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -353,7 +366,7 @@ export function Weights({
                       <td>{r.supplier_name}</td>
                       <td>{r.vector_s.toPrecision(6)}</td>
                       <td>{r.vector_v.toPrecision(6)}</td>
-                      <td>{r.eligibility_label}</td>
+                      {!preview && <td>{r.eligibility_label}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -366,8 +379,7 @@ export function Weights({
         <h2>Simpan sebagai acuan baru</h2>
         <p>
           Usulan tim belum disahkan. Simpan hanya bobot yang disetujui pemilik.
-          Perubahan data atau bobot memerlukan penghitungan WP dan pelatihan
-          ulang.
+          WP dihitung ulang otomatis untuk penilaian lengkap.
         </p>
         <div className="grid-fields">
           <label>

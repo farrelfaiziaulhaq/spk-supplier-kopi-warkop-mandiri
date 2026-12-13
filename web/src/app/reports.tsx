@@ -1,8 +1,16 @@
 import Link from "next/link";
-import { db, ml } from "../db";
+import { db, ml, latest } from "../db";
+import { researchData } from "../research";
 import { Training } from "./training";
 import { ModelInputs } from "./model-inputs";
-import { coffees, Criterion, labels, normalize } from "../domain";
+import {
+  coffees,
+  Config,
+  Criterion,
+  labels,
+  normalize,
+  completeFor,
+} from "../domain";
 import { Action, Context, Table } from "./forms";
 import { Button, Export } from "./controls";
 
@@ -19,12 +27,13 @@ type Result = {
 export async function Ranking({
   ctx,
   criteria,
-  method,
+  config,
 }: {
   ctx: Context;
   criteria: Criterion[];
-  method: string;
+  config: Config;
 }) {
+  const method = config.labeling_method;
   const data = await db.list<Result>(
     "SELECT s.supplier_code,s.supplier_name,w.* FROM wp_results w JOIN assessments a USING(assessment_id) JOIN suppliers s USING(supplier_id) WHERE w.config_id=? ORDER BY w.coffee_type_scope,w.rank_position",
     [ctx.version],
@@ -53,47 +62,175 @@ export async function Ranking({
   const info = criteria
     .map((c, i) => `${c.criterion_code} ${(weights[i] * 100).toFixed(2)}%`)
     .join(" · ");
+  if (!data.length) {
+    const [research, assessments] = await Promise.all([
+      researchData(db, criteria, config),
+      latest(db),
+    ]);
+    const canSave =
+      assessments.length > 0 &&
+      assessments.every((a) => completeFor(a, criteria));
+    const groups = coffees
+      .map((type) => ({
+        type,
+        items: research.rows
+          .filter((r) => r.type === type && r.position !== null)
+          .sort((a, b) => a.position! - b.position!),
+      }))
+      .filter((g) => g.items.length);
+    const ranked = groups.flatMap((g) => g.items);
+    const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
+    return (
+      <>
+        {canSave && (
+          <section>
+            <h2>Penilaian lengkap · {assessments.length} supplier</h2>
+            <Action op="wp" ctx={ctx}>
+              <Button>Hitung peringkat</Button>
+            </Action>
+          </section>
+        )}
+        {!!ranked.length && (
+          <div className="research-wp">
+            <div className="between">
+              <h2>
+                WP harga · {ranked.length} dari {research.rows.length} penawaran
+              </h2>
+              <Export
+                name="peringkat-riset"
+                print
+                rows={[
+                  [
+                    "Jenis",
+                    "Peringkat",
+                    "Kode",
+                    "Supplier",
+                    "Rp/kg",
+                    "Minimum kg",
+                    "Vektor S",
+                    "Vektor V",
+                    "Bobot riset",
+                    "Sumber",
+                  ],
+                  ...ranked.map((r) => [
+                    r.type,
+                    r.position!,
+                    r.code,
+                    r.name,
+                    r.price!,
+                    r.minimum!,
+                    r.vectorS!,
+                    r.score!,
+                    research.weights,
+                    r.url ?? "",
+                  ]),
+                ]}
+              />
+            </div>
+            <p>
+              {research.weights} · Harga per kg dan minimum pembelian. Peringkat
+              riset ini belum menentukan kelayakan supplier.
+            </p>
+            <div className="market-leaders">
+              {groups.map(({ type, items }) => (
+                <a key={type} className="quiet" href={`#${type}`}>
+                  <span>
+                    #{1} {type} · {items.length} penawaran
+                  </span>
+                  <strong>{items[0].name}</strong>
+                  <span>
+                    {rp(items[0].price!)} / kg · min. {items[0].minimum} kg
+                  </span>
+                </a>
+              ))}
+            </div>
+            <div className="line no-print">
+              <Link className="link" href="/?tab=riset">
+                Riset harga · {research.rows.length - ranked.length} perlu dicek
+                →
+              </Link>
+              <Link className="link" href="/?tab=ml">
+                Kelengkapan data ML →
+              </Link>
+            </div>
+            {groups.map(({ type, items }) => (
+              <section id={type} key={type} className="market-data">
+                <h2>
+                  {type} · {items.length}
+                </h2>
+                <Table
+                  head={[
+                    "No.",
+                    "Supplier",
+                    "Harga/kg",
+                    "Minimum",
+                    "Vektor S",
+                    "Vektor V",
+                  ]}
+                  rows={items.map((r) => [
+                    r.position,
+                    <div key={r.code}>
+                      {r.name}
+                      <small>{r.code}</small>
+                    </div>,
+                    rp(r.price!),
+                    `${r.minimum} kg`,
+                    r.vectorS!.toPrecision(6),
+                    r.score!.toFixed(6),
+                  ])}
+                />
+              </section>
+            ))}
+          </div>
+        )}
+        {!canSave && (
+          <section className="no-print">
+            <h2>Kelayakan · {method}</h2>
+            <p>{info}</p>
+            <p>
+              {assessments.length
+                ? "Periksa nilai kriteria aktif pada penilaian terbaru."
+                : "Setelah penilaian lengkap tersedia, aplikasi menghitung peringkat kelayakan secara otomatis."}
+            </p>
+            <Link className="link" href="/?tab=ml">
+              Lihat rincian penilaian →
+            </Link>
+          </section>
+        )}
+      </>
+    );
+  }
   return (
     <>
-      <section>
+      <section className="official-wp">
         <h2>Weighted Product · {method}</h2>
         <p>{info}</p>
         <div className="line no-print">
           <Link className="link" href="/?tab=ml">
             Model ML →
           </Link>
-          {!data.length && (
-            <Link className="link" href="/?tab=riset">
-              Lihat riset harga →
-            </Link>
-          )}
+          <Link className="link" href="/?tab=riset">
+            Lihat riset harga →
+          </Link>
         </div>
-        <p>
-          {data.length
-            ? "Hasil ini mengikuti konfigurasi dan penilaian terbaru."
-            : "Setiap supplier dihitung dari penilaian terakhir. Peringkat dan label dipisah per jenis kopi."}
-        </p>
-        {data.length ? (
-          <Export
-            name="peringkat"
-            rows={[
-              [...head, "Bobot", "Metode"],
-              ...rows.map((row) => [...row, info, method]),
-            ]}
-            print
-          />
-        ) : (
-          <Action op="wp" ctx={ctx}>
-            <Button>Hitung peringkat</Button>
-          </Action>
-        )}
+        <p>Hasil ini mengikuti konfigurasi dan penilaian terbaru.</p>
+        <Export
+          name="peringkat"
+          rows={[
+            [...head, "Bobot", "Metode"],
+            ...rows.map((row) => [...row, info, method]),
+          ]}
+          print
+        />
       </section>
-      {coffees.map((t) => (
-        <section key={t}>
-          <h2>{t}</h2>
-          <Table head={head} rows={rows.filter((row) => row[0] === t)} />
-        </section>
-      ))}
+      {coffees
+        .filter((t) => rows.some((row) => row[0] === t))
+        .map((t) => (
+          <section key={t}>
+            <h2>{t}</h2>
+            <Table head={head} rows={rows.filter((row) => row[0] === t)} />
+          </section>
+        ))}
     </>
   );
 }

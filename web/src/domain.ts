@@ -63,6 +63,15 @@ export function validValue(c: Feature, n: number) {
     check(scale, `${c.criterion_code}: skor tidak terdaftar.`);
   return scale;
 }
+export function completeFor(item: Assessment, criteria: Criterion[]) {
+  try {
+    for (const c of criteria) validValue(c, item.values[c.criterion_code]);
+    return criteria.length > 0;
+  } catch (error) {
+    if (error instanceof Notice) return false;
+    throw error;
+  }
+}
 export function normalize(weights: number[]) {
   check(
     weights.length && weights.every((w) => Number.isFinite(w) && w > 0),

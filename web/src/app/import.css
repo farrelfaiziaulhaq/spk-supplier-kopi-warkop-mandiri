@@ -111,7 +111,14 @@
   gap: 16px;
   margin: 22px 0;
 }
-.market-leaders button.quiet {
+.research-wp .market-data {
+  margin: 16px 0;
+  scroll-margin-top: 100px;
+}
+.research-wp .market-data h2 {
+  margin-bottom: 14px;
+}
+.market-leaders .quiet {
   display: grid;
   text-align: left;
   justify-content: stretch;
@@ -125,7 +132,7 @@
   color: #eadcfb;
   animation: arrive 0.4s var(--ease);
 }
-.market-leaders button.quiet + button {
+.market-leaders .quiet + .quiet {
   background:
     linear-gradient(98deg, #0f1725 12%, #233b64ba),
     url(/studio/mist.webp) center/cover;
@@ -134,7 +141,7 @@
 .market-leaders button.quiet[aria-pressed="true"] {
   border-color: #dcbaff;
 }
-.market-leaders button:hover {
+.market-leaders .quiet:hover {
   transform: translateY(-3px);
 }
 .market-leaders strong {
@@ -176,7 +183,7 @@
     grid-template-columns: 1fr;
     gap: 10px;
   }
-  .market-leaders button.quiet {
+  .market-leaders .quiet {
     padding: 16px;
   }
   .market .coffee-tabs .quiet {
