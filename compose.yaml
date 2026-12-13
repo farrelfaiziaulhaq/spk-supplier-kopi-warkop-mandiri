@@ -1,0 +1,37 @@
+# Docker Compose — Environment Lokal Terstandarisasi
+# Jalankan: docker compose up -d mysql adminer
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: spk_kopi_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dev_root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-spk_supplier_kopi}
+      MYSQL_USER: ${MYSQL_USER:-spk_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-dev_spk_password}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed_baseline.sql:/docker-entrypoint-initdb.d/02-seed-baseline.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-dev_root_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:4
+    container_name: spk_kopi_adminer
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+
+volumes:
+  mysql_data:
