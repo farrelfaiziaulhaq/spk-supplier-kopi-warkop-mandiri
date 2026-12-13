@@ -1,69 +1,136 @@
+<div align="center">
+
 # SPK Weighted Product & Sistem Prediksi Kelayakan Supplier Biji Kopi
 
-**Studi Kasus:** Warkop Mandiri, Kota Malang  
-**Mata Kuliah:** UAS Berbasis Project — Sistem Informasi  
-**Metode:** Weighted Product (WP) → Klasifikasi Machine Learning (Decision Tree & Backpropagation Neural Network)
+**Studi Kasus: Warkop Mandiri — Kota Malang**  
+*Sistem Pendukung Keputusan Multi-Kriteria (Weighted Product) yang Naik Kelas Menjadi Sistem Prediksi Berbasis Machine Learning (Decision Tree & Backpropagation Neural Network)*
+
+[![CI Pipeline](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/actions/workflows/ci.yml/badge.svg)](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-v0.1.0-blue)
+![Next.js](https://img.shields.io/badge/Web-Next.js%20%7C%20TypeScript-000000?logo=nextdotjs)
+![FastAPI](https://img.shields.io/badge/ML%20Service-Python%20FastAPI%20%7C%20scikit--learn-009688?logo=fastapi)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208%2B%20(14%20Tables%20%7C%203NF)-4479A1?logo=mysql&logoColor=white)
+![Conventional Commits](https://img.shields.io/badge/Commits-Conventional%20Commits-FE5196?logo=conventionalcommits)
+
+</div>
 
 ---
 
-## Ringkasan Arsitektur
+## Ringkasan Proyek
 
-Aplikasi ini menggabungkan dua tahapan sesuai alur artikel acuan `[A1]` Bachriwindi dkk. (2019), `[A3]` Almais dkk. (2023), `[A4]` Kurniawan, Almais dkk. (2023), dan `[A6]` Almais dkk. (2025):
+Proyek **UAS Berbasis Project — Sistem Informasi** ini mengintegrasikan dua tahap utama yang mengadaptasi artikel acuan `[A1]` Bachriwindi dkk. (2019), `[A3]` Almais dkk. (2023 — SASSD), `[A4]` Kurniawan, Almais dkk. (2023), dan `[A6]` Almais dkk. (2025):
 
-1. **Tahap 1 — SPK Web Weighted Product (WP):**
-   - Pengelolaan master supplier, kriteria, bobot, dan skala penilaian secara **dinamis** (siap penyesuaian bobot/penambahan kriteria < 10 menit).
-   - Perhitungan normalisasi bobot, Vektor S, Vektor V, peringkat, dan auto-labeling (`Layak`, `Dipertimbangkan`, `Tidak Layak`) dilakukan **per segmen jenis kopi** (`Arabika` vs `Robusta`) agar perbandingan harga per kg tetap adil.
-2. **Tahap 2 — Sistem Prediksi Machine Learning (DT & BPNN) + Mode Pengguna:**
-   - Hasil SPK dari minimal **60 alternatif supplier** (gabungan Arabika & Robusta) dijadikan dataset berlabel dengan fitur `coffee_type` + seluruh kriteria aktif dinamis (tanpa memasukkan Vektor S/V/rank untuk mencegah *data leakage*).
-   - Perbandingan **Decision Tree** vs **Backpropagation Neural Network (`MLPClassifier` + `StandardScaler`)** pada rasio split `70:30` dan `80:20`, dilengkapi evaluasi metrik **per kelas** (*precision, recall, F1*) dan perbandingan terhadap **keputusan manual narasumber (minimal 10 data)**.
-   - **Mode Pengguna Publik:** Pemilik warkop cukup menginput jenis kopi dan nilai kriteria (tanpa mengisi bobot) untuk memperoleh prediksi kelayakan langsung dari model aktif.
-
----
-
-## Tech Stack
-
-| Layer | Teknologi | Folder |
+| Tahap | Metode / Komponen | Peran Utama dalam Sistem |
 | :--- | :--- | :--- |
-| **Web App & API Utama** | Next.js (App Router, TypeScript, Tailwind CSS) | `web/` |
-| **Service Machine Learning** | Python FastAPI, scikit-learn, pandas, numpy, joblib | `ml-service/` |
-| **Database Relasional (3NF)** | MySQL 8+ (14 entitas, 3NF, skala terpisah dari penilaian) | `database/` |
-| **Dokumentasi & Diagram** | SRS v1.1 (`.docx`), Mermaid (Konteks, DFD Lv1, Use Case, ERD), Panduan Lapangan | `docs/` |
+| **Tahap 1 — SPK Web** | **Weighted Product (WP)** | Evaluasi & pemeringkatan ≥ 60 alternatif supplier biji kopi **per segmen jenis kopi** (`Arabika` vs `Robusta`), menghasilkan Vektor S, Vektor V, peringkat, dan auto-labeling (`Layak`, `Dipertimbangkan`, `Tidak Layak`). |
+| **Tahap 2 — Prediksi ML** | **Decision Tree** vs **BPNN (`MLPClassifier`)** | Melatih & membandingkan 2 model klasifikasi pada rasio split `70:30` dan `80:20` dengan fitur `coffee_type` + seluruh kriteria aktif dinamis (bebas *data leakage*), dievaluasi dengan *Confusion Matrix*, metrik **per kelas**, dan perbandingan terhadap **≥ 10 keputusan manual narasumber**. |
+| **Mode Pengguna Publik** | **Dynamic Form + Active Model** | Pemilik warkop cukup menginput jenis kopi & nilai kriteria penawaran baru **tanpa mengisi bobot**; form otomatis menyesuaikan perubahan kriteria (< 10 menit saat demo). |
 
 ---
 
-## Pembagian Modul Tim (3 Anggota)
+## Arsitektur Sistem
 
-| Anggota | NIM | Modul Utama | Branch Disarankan |
-| :--- | :--- | :--- | :--- |
-| Anggota 1 | `...0262` | Mesin SPK Weighted Product, Auto-Labeling, & Laporan PDF/CSV | `feat/spk-wp-report` |
-| Anggota 2 | `240605110176` | Autentikasi (RBAC), Master Data Dinamis (Supplier, Kriteria, Bobot, Skala), & Import CSV | `feat/auth-master-data` |
-| Anggota 3 | `...0048` | FastAPI ML Service (DT & BPNN), Evaluasi Per Kelas, Validasi Narasumber, & Mode Pengguna | `feat/ml-prediction-ui` |
+```mermaid
+flowchart LR
+    subgraph Client["Presentation Layer"]
+        UI["Next.js Web App<br/>(Admin, Penilai, Pimpinan & Mode Pengguna Publik)"]
+    end
+
+    subgraph App["Application Layer"]
+        WebAPI["Next.js App Router API<br/>(Auth RBAC, Master Data Dinamis,<br/>WP Engine, Export PDF/CSV)"]
+        MLAPI["Python FastAPI ML Service<br/>(DT & BPNN Pipeline, Evaluasi Per Kelas,<br/>Validasi Narasumber, Inferensi)"]
+    end
+
+    subgraph Data["Data & Model Layer"]
+        DB[("MySQL 8+ (3NF)<br/>14 Entitas")]
+        Artifacts[("Model Artifacts<br/>.joblib + feature_schema")]
+    end
+
+    UI <-->|"HTTPS / JSON"| WebAPI
+    WebAPI <-->|"SQL (InnoDB)"| DB
+    WebAPI <-->|"REST API (/api/ml/*)"| MLAPI
+    MLAPI <-->|"Read Dataset / Save Metrics"| DB
+    MLAPI <-->|"Save / Load Model"| Artifacts
+```
+
+> Diagram lengkap (**Diagram Konteks**, **DFD Level 1**, **Use Case Diagram**, dan **ERD Crow's Foot 14 Entitas**) tersedia di [`docs/diagrams/pemodelan-sistem.md`](docs/diagrams/pemodelan-sistem.md).
 
 ---
 
-## Struktur Repositori
+## Struktur Direktori
 
 ```text
 spk-supplier-kopi-warkop-mandiri/
+├── .github/
+│   ├── CODEOWNERS                             # Pemilik review otomatis per modul
+│   ├── dependabot.yml                         # Pemindaian pembaruan & kerentanan dependensi
+│   ├── pull_request_template.md               # Template standar Pull Request
+│   ├── ISSUE_TEMPLATE/                        # Form tiket Bug, Fitur, dan Skenario UAT
+│   └── workflows/
+│       ├── ci.yml                             # CI: validasi repo/SQL, Gitleaks secret scan, lint & test
+│       └── release-please.yml                 # Otomasi Semantic Versioning & CHANGELOG.md
 ├── database/
-│   ├── schema.sql                             # Skema MySQL 8+ (14 tabel 3NF)
-│   └── seed_baseline.sql                      # Data master awal (role, kriteria & skala baseline)
+│   ├── schema.sql                             # Skema MySQL 8+ (14 entitas 3NF)
+│   └── seed_baseline.sql                      # Seed role, 5 kriteria baseline, & skala penilaian
 ├── docs/
 │   ├── SRS_Sistem_Kelayakan_Supplier_Biji_Kopi_v1.1.docx
-│   ├── diagrams/
-│   │   └── pemodelan-sistem.md                # Diagram Konteks, DFD Lv1, Use Case, ERD (Mermaid)
-│   ├── panduan-validasi-warkop-mandiri.md     # Panduan wawancara lanjutan & form 10 data narasumber
-│   ├── panduan-pengumpulan-data.md            # Pedoman survei 60–90 supplier nyata
-│   ├── panduan-git-tim.md                     # Aturan branch, commit 2 minggu, & deklarasi AI
-│   └── template-dataset-supplier.csv          # Template header CSV pengumpulan data nyata
-├── web/                                       # Aplikasi Next.js (akan diinisialisasi di fase implementasi)
-└── ml-service/                                # Microservice Python FastAPI untuk DT & BPNN
+│   ├── diagrams/pemodelan-sistem.md           # Diagram Konteks, DFD Lv1, Use Case, ERD (Mermaid)
+│   ├── panduan-validasi-warkop-mandiri.md     # Panduan wawancara & lembar 10 keputusan manual
+│   ├── panduan-pengumpulan-data.md            # Pedoman survei 75–90 supplier nyata
+│   ├── panduan-git-tim.md                     # Alur Git, sebaran commit 2 minggu, & deklarasi AI
+│   └── template-dataset-supplier.csv          # Header CSV untuk import data supplier nyata
+├── web/                                       # Aplikasi Next.js (TypeScript + Tailwind CSS)
+├── ml-service/                                # Microservice Python FastAPI (scikit-learn)
+├── tests/                                     # Pengujian integrasi & verifikasi kontrak
+├── scripts/                                   # Skrip validasi lokal & otomasi dev
+├── AGENTS.md                                  # Guardrails arsitektur & integritas untuk AI coding agent
+├── CONTRIBUTING.md                            # Standar kontribusi, coding style, & Conventional Commits
+├── CHANGELOG.md                               # Riwayat versi otomatis (Release Please)
+├── SECURITY.md                                # Kebijakan keamanan, RBAC, & hygiene kredensial
+├── compose.yaml                               # Docker Compose (MySQL 8+ auto-init & Adminer)
+└── .gitattributes                             # Konsistensi line ending & linguist stats
 ```
 
 ---
 
-## Langkah Berikutnya
-1. Lakukan kunjungan validasi lanjutan ke **Warkop Mandiri** menggunakan [`docs/panduan-validasi-warkop-mandiri.md`](docs/panduan-validasi-warkop-mandiri.md).
-2. Kumpulkan **60–90 data supplier nyata** menggunakan [`docs/template-dataset-supplier.csv`](docs/template-dataset-supplier.csv) (lihat [`docs/panduan-pengumpulan-data.md`](docs/panduan-pengumpulan-data.md)).
-3. Import [`database/schema.sql`](database/schema.sql) dan [`database/seed_baseline.sql`](database/seed_baseline.sql) ke MySQL lokal.
-4. Mulai implementasi modul masing-masing pada branch terpisah sesuai [`docs/panduan-git-tim.md`](docs/panduan-git-tim.md).
+## Pembagian Modul & Kepemilikan Tim (3 Anggota)
+
+| Anggota | NIM | Modul Utama | Branch Fitur | Parameter Individual (WP / ML) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Anggota 1** | `...0262` | Mesin SPK WP (per segmen kopi), Auto-Labeling, Laporan PDF/CSV | `feat/spk-wp-report` | `w=(1,3,7,3,3)` · `rs=262` · `70:30` |
+| **Anggota 2** | `240605110176` | Autentikasi (RBAC), Master Data Dinamis, Skala, Import CSV | `feat/auth-master-data` | `w=(1,2,8,7,2)` · `rs=176` · `70:30` |
+| **Anggota 3** | `...0048` | FastAPI ML Service (DT & BPNN), Evaluasi Per Kelas, Mode Pengguna | `feat/ml-prediction-ui` | `w=(1,1,5,9,4)` · `rs=48` · `70:30` |
+
+---
+
+## Quick Start
+
+### 1. Clone Repositori & Cek Validasi Lokal
+```bash
+git clone https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri.git
+cd spk-supplier-kopi-warkop-mandiri
+python scripts/verify_repo.py
+```
+
+### 2. Jalankan Database MySQL 8+ (Opsi Docker Compose — Paling Cepat)
+```bash
+docker compose up -d mysql adminer
+```
+- Skema [`database/schema.sql`](database/schema.sql) dan seed [`database/seed_baseline.sql`](database/seed_baseline.sql) akan otomatis ter-import saat container pertama kali berjalan.
+- Adminer UI tersedia di `http://localhost:8080`.
+- *(Tanpa Docker)* Import `database/schema.sql` lalu `database/seed_baseline.sql` melalui Laragon/XAMPP/MySQL Workbench.
+
+### 3. Kontrak API FastAPI ML Service (`ml-service/`)
+| Endpoint | Method | Fungsi |
+| :--- | :---: | :--- |
+| `/api/ml/health` | `GET` | Status layanan & metadata model aktif |
+| `/api/ml/train` | `POST` | Latih DT & BPNN (`StandardScaler` Pipeline) dengan split `70:30` atau `80:20` dan `random_state` |
+| `/api/ml/evaluate-expert` | `POST` | Bandingkan prediksi model terhadap ≥ 10 keputusan manual narasumber (`expert_validations`) |
+| `/api/ml/predict` | `POST` | Prediksi cepat untuk Mode Pengguna Publik menggunakan `feature_schema` model aktif |
+
+---
+
+## Tata Kelola & Standar Proyek
+- Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) sebelum membuat branch atau Pull Request.
+- Baca [`AGENTS.md`](AGENTS.md) sebelum menggunakan AI coding assistant agar tetap patuh pada arsitektur 3NF, larangan *data leakage*, dan aturan integritas UAS.
+- Baca [`SECURITY.md`](SECURITY.md) untuk standar keamanan RBAC, validasi input, dan larangan commit rahasia.
