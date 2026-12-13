@@ -6,6 +6,8 @@ Versi aktif menggunakan Next.js. Jalankan `demo.cmd` atau `live.cmd` di root pro
 
 [Model ML](model-ml.webp) · [Kelengkapan data](kelengkapan-ml.webp) · [Model ML di ponsel](model-ml-ponsel.webp)
 
+[Peringkat otomatis](peringkat.webp) · [Peringkat di ponsel](peringkat-ponsel.webp)
+
 ## Arsip prototipe visual FR-10
 
 Buka `index.html` langsung di browser, bersama folder `assets/`. Pilih **Usulan tim → Bandingkan**. Porsi kualitas naik 5 poin persentase dan stok turun 5 poin. Coba juga memasukkan bobot yang jumlahnya bukan 100; grafik memperlihatkan hasil normalisasi. Unduh CSV sebelum memuat ulang halaman.

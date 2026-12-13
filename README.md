@@ -107,6 +107,10 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
+**Demo langsung:** jalankan `demo.cmd`, masuk sebagai Admin atau Pimpinan dan buka [Peringkat](docs/ui/peringkat.webp). Saat pertama kali dijalankan pada database demo kosong dengan konfigurasi awal, aplikasi memuat [60 draf katalog Tokopedia](web/src/riset-60.csv) beserta URL dan catatan pengamatan. 12 Arabika dan 38 Robusta memiliki pasangan harga dan minimum pembelian yang sebanding. Peringkat harga memakai C1 dan C5, tanpa label kelayakan. Tidak perlu impor ulang. Set `WM_DEMO_CATALOG=0` sebelum menjalankan demo pertama untuk mulai tanpa katalog.
+
+WP kelayakan diperbarui otomatis saat penilaian atau konfigurasi berubah dan semua kriteria terisi. Setelah impor Admin memenuhi syarat ML, aplikasi menjalankan kedua rasio otomatis. Pelatihan manual di bawah dapat dipakai untuk mengulang. Aktivasi publik tetap memerlukan pemilihan model oleh Admin.
+
 **Panduan pengguna bergambar v1.3** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.3.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi, halaman 9 untuk riset harga, 11–15 untuk validasi dan ML, serta 18 untuk penambahan kriteria.
 
 **Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp) · [Model ML](docs/ui/model-ml.webp) · [Kelengkapan data](docs/ui/kelengkapan-ml.webp)
