@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="#ceacff">
+  <path d="M22 1C10 7 10 18 20 25c-3-8 3-10 2-18 5 9-3 11 1 19C34 17 33 9 22 1Z"/>
+  <path id="leaf" d="M2 15C1 31 6 39 21 41 12 35 13 28 6 22c9 5 8 12 16 16C22 26 17 19 2 15Z"/>
+  <use href="#leaf" transform="translate(44) scale(-1 1)"/>
+</svg>

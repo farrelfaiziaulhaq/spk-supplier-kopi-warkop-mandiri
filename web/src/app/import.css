@@ -1,0 +1,230 @@
+.ph-icon {
+  display: inline-block;
+  flex: none;
+  width: 21px;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  transition: transform 0.34s var(--ease);
+}
+.csv-import {
+  margin: 16px 0 6px;
+}
+.file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 136px;
+  padding: 22px;
+  border: 1px dashed #a683d2aa;
+  border-radius: 15px;
+  background:
+    linear-gradient(102deg, #15101eee, #2a193bbc 55%, #110c1ce6),
+    url(/studio/mist.webp) center 56% / cover;
+  cursor: pointer;
+  transition: border-color 0.22s;
+}
+.file-drop:focus-within,
+.file-drop:hover {
+  border-color: var(--accent);
+}
+.file-drop .ph-icon {
+  width: 48px;
+  color: #d8b8ff;
+}
+.file-drop:hover .ph-icon {
+  transform: translateY(-5px);
+}
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-drop b {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.file-drop small {
+  margin-top: 4px;
+  color: #d0c0dd;
+}
+.csv-import p {
+  font-size: 14px;
+  max-width: none;
+  margin: 16px 0;
+}
+.csv-fields {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+  line-height: 1.8;
+}
+.csv-report {
+  animation: arrive 0.3s var(--ease);
+  margin: 18px 0;
+  font-size: 14px;
+}
+.csv-report strong,
+.csv-import .alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.csv-report strong {
+  color: #a2e3c6;
+}
+.csv-import svg {
+  width: 18px;
+  flex: none;
+}
+.csv-import .checking {
+  animation: spin 1s linear infinite;
+}
+.csv-report ul {
+  margin: 12px 0;
+}
+.csv-report li {
+  display: grid;
+  grid-template-columns: minmax(70px, 14%) 1fr auto;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+.csv-report li span {
+  color: var(--muted);
+}
+.csv-report li span:first-child {
+  color: var(--accent);
+}
+.market-leaders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+.research-wp .market-data {
+  margin: 16px 0;
+  scroll-margin-top: 100px;
+}
+.research-wp .market-data h2 {
+  margin-bottom: 14px;
+}
+.market-leaders .quiet {
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  gap: 4px;
+  padding: 24px;
+  border-radius: 16px;
+  background:
+    linear-gradient(98deg, #1a1529 12%, #45216baa),
+    url(/studio/mist.webp) center/cover;
+  border: 1px solid var(--edge);
+  color: #eadcfb;
+  animation: arrive 0.4s var(--ease);
+}
+.market-leaders .quiet + .quiet {
+  background:
+    linear-gradient(98deg, #0f1725 12%, #233b64ba),
+    url(/studio/mist.webp) center/cover;
+  color: #d7e7ff;
+}
+.market-leaders button.quiet[aria-pressed="true"] {
+  border-color: #dcbaff;
+}
+.market-leaders .quiet:hover {
+  transform: translateY(-3px);
+}
+.market-leaders strong {
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 670;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  color: white;
+}
+.market-data {
+  animation: arrive 0.3s var(--ease);
+}
+.market .interview {
+  margin: 0 0 18px;
+}
+.market-data .evidence {
+  padding: 0;
+  margin: 4px 0 0;
+  border: 0;
+  background: none;
+}
+.market-data .evidence summary {
+  padding: 0;
+  font-size: 13px;
+  color: var(--accent);
+  min-height: 26px;
+}
+.market-data .evidence p {
+  white-space: normal;
+  width: min(300px, 62vw);
+  font-size: 14px;
+}
+.market-data :is(th, td):first-child {
+  min-width: 50px;
+}
+.market-data td:nth-child(2) {
+  min-width: 184px;
+}
+.market-data a.link {
+  min-height: 0;
+  justify-content: start;
+  text-align: left;
+}
+.market-data a.link svg {
+  width: 14px;
+}
+.market .coffee-tabs button[aria-pressed="true"] {
+  background: #48345e;
+}
+.market .coffee-tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.market input[type="search"] {
+  width: 200px;
+}
+@media (max-width: 690px) {
+  .market-leaders {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .market-leaders .quiet {
+    padding: 16px;
+  }
+  .market .coffee-tabs .quiet {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .market input[type="search"] {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .file-drop {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+  .csv-import .between {
+    gap: 10px;
+  }
+  .csv-import .between button,
+  .csv-import .between .line {
+    width: 100%;
+  }
+}

@@ -1,0 +1,136 @@
+.model-intro .live {
+  color: #a7dfc2;
+  font-size: 13px;
+}
+.model-intro .live:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.learners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.learners > div {
+  background: linear-gradient(115deg, #36254b, #211a2b);
+  border: 1px solid #c795fa40;
+  border-radius: 14px;
+  padding: 17px;
+  color: #dcb6ff;
+  overflow-wrap: anywhere;
+}
+.learners > div + div {
+  color: #aadafc;
+  background: linear-gradient(115deg, #1e3548, #172032);
+  border-color: #96d9ff40;
+}
+.learners strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+}
+.learners small {
+  color: #e3ddeb;
+  margin-top: 6px;
+}
+.training .coffee-tabs button[aria-pressed="true"] {
+  background: #493361;
+}
+.training .seed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.training .seed input {
+  width: 125px;
+  margin: 0;
+  min-height: 40px;
+}
+.split-plan,
+.coverage {
+  margin: 14px 0;
+}
+.split-plan > div,
+.coverage > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px minmax(60px, 1fr) 120px;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.coverage > div {
+  grid-template-columns: minmax(145px, 30%) 1fr 78px;
+  overflow-wrap: anywhere;
+}
+.coverage b,
+.split-plan span:last-child {
+  text-align: right;
+}
+.split-plan .track,
+.coverage .track {
+  height: 7px;
+  border-radius: 6px;
+  background: #ffffff12;
+  overflow: hidden;
+}
+.split-plan .track {
+  background: #87c3ed;
+}
+.split-plan i,
+.coverage i {
+  display: block;
+  height: 100%;
+  background: #c098f8;
+  border-radius: inherit;
+  animation: bar-enter 0.5s var(--ease);
+  transform-origin: left;
+}
+@keyframes bar-enter {
+  from {
+    transform: scaleX(0);
+  }
+}
+.model-inputs .intake {
+  overflow-wrap: anywhere;
+}
+.owner-confirm input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 650px) {
+  .learners {
+    grid-template-columns: 1fr;
+  }
+  .split-plan > div {
+    grid-template-columns: 40px minmax(24px, 1fr) auto;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .coverage > div {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  .coverage .track {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .training .coffee-tabs .quiet {
+    padding: 0 11px;
+  }
+  .model-intro,
+  .model-inputs {
+    overflow-wrap: anywhere;
+  }
+}

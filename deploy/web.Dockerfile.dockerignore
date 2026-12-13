@@ -1,0 +1,15 @@
+**
+!web/
+web/*
+!web/src/
+!web/src/**
+!web/public/
+!web/public/**
+!web/package.json
+!web/package-lock.json
+!web/next.config.mjs
+!web/postcss.config.mjs
+!web/tsconfig.json
+!deploy/
+deploy/*
+!deploy/accounts.cjs

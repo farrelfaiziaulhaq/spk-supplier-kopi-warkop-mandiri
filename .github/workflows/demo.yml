@@ -1,0 +1,36 @@
+name: Demo Warkop Mandiri
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Persiapan dan build
+        run: |
+          python scripts/verify_repo.py
+          python scripts/prepare.py
+          ml-service/.venv/bin/python -m pip install pytest playwright
+          ml-service/.venv/bin/python -m playwright install --with-deps chromium
+      - name: Uji aturan bisnis dan ML
+        run: |
+          npm --prefix web test
+          ml-service/.venv/bin/python -m pytest -q tests
+      - name: Jalankan MySQL, FastAPI, Next.js dan uji browser
+        run: |
+          ml-service/.venv/bin/python scripts/demo.py --test
+          echo '### Demo lulus: MySQL, FastAPI, Next.js, tiga peran, bobot, NIM dan prediksi publik.' >> "$GITHUB_STEP_SUMMARY"
+          echo "[Buka Codespaces](https://codespaces.new/${GITHUB_REPOSITORY}?ref=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME})" >> "$GITHUB_STEP_SUMMARY"

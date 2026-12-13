@@ -1,0 +1,70 @@
+name: warkop-mandiri-vpn
+
+x-db: &db
+  MYSQL_DATABASE: spk_supplier_kopi
+  MYSQL_USER: spk_user
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Jalankan skrip deployment}
+
+x-app: &app
+  <<: *db
+  MYSQL_HOST: mysql
+  MYSQL_PORT: '3306'
+  ML_SERVICE_KEY: ${ML_SERVICE_KEY:?Kunci layanan belum dibuat}
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: ["--default-time-zone=+07:00", "--mysqlx=OFF"]
+    environment:
+      <<: *db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Sandi database belum dibuat}
+    volumes:
+      - db:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed_baseline.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  ml:
+    build:
+      context: ../ml-service
+      dockerfile: ../deploy/ml.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      <<: *app
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    volumes: ["models:/srv/artifacts"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/ml/health',timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 15
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      ml: {condition: service_healthy}
+    environment:
+      <<: *app
+      ML_SERVICE_URL: http://ml:8000
+      WM_DEMO_CATALOG: ${WM_DEMO_CATALOG:-1}
+      JWT_SECRET: ${JWT_SECRET:?Kunci sesi belum dibuat}
+    ports:
+      - "${VPN_IP:?Pilih alamat privat VM}:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/?tab=prediksi').then(async r=>{if(!r.ok||!(await r.text()).includes('Prediksi kelayakan'))process.exit(1)})"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+
+volumes:
+  db:
+  models:

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 190">
+  <defs>
+    <pattern id="cuts" width="4.3" height="4.3" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path d="M1 0V5" stroke="#fdf1c9" stroke-width=".85"/>
+    </pattern>
+    <pattern id="sky" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5h4" stroke="#f8f6ee" stroke-width=".6"/></pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".33" stop-color="white"/><stop offset=".85" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="fog"><path fill="url(#fade)" d="M0 0h550v190H0z"/></mask>
+    <path id="blade" d="M0 0Q8-3 15-13Q26-27 46-26C62-31 74-27 85-20Q104-16 117-5L141 3Q128 2 116 9Q100 20 84 19Q70 28 51 22Q30 24 20 14Q6 10 0 0Z"/>
+    <g id="leaf">
+      <use href="#blade" fill="currentColor" stroke="#f9f1d8" stroke-width="1.4"/>
+      <path d="M2-1C54-10 84-4 135 3Q110 13 91 15Q66 25 49 19Q19 20 2-1" fill="url(#cuts)" opacity=".55"/>
+      <path d="M-12 3Q33-15 130 2Q60-6 20-2L-12 5Z" fill="#efe1ad"/>
+      <g fill="none" stroke="#ece5bc" stroke-linecap="round">
+        <path d="M12-2Q20-5 29-19M23-5Q33-8 45-24M37-5Q49-9 61-25M52-6Q66-12 78-22M69-6Q84-10 93-15M86-4Q102-7 109-8M12 0Q21 9 36 16M25-2Q38 12 55 19M38-4Q55 12 74 19M55-5Q74 11 90 14M73-4Q87 5 105 10M95-1L115 4"/>
+        <path stroke-width=".6" d="M15-6L22-13M24-9L34-19M39-11L50-22M54-11L66-23M58-11L71-22M76-11L84-16M20 4L32 11M38 3L50 12M57 3L71 12M72 3L90 11"/>
+      </g>
+    </g>
+    <g id="cherry">
+      <ellipse rx="13" ry="16" fill="currentColor" stroke="#f5e6ba" stroke-width="1.4"/>
+      <path d="M-10 7Q7 18 11-5Q12 12 3 14Q-5 16-10 7" fill="#792b20" opacity=".68"/>
+      <path d="M-9 2Q-11-11 1-13Q-6-10-9 2M-5-2l3-6-1 4" fill="#ffdc99"/>
+      <path d="M3 9q2 4 5 0l-1-3-2 2-2-1Z" fill="#4f3725"/>
+    </g>
+  </defs>
+  <g mask="url(#fog)">
+    <circle cx="195" cy="94" r="59" fill="#ecb456"/>
+    <circle cx="195" cy="94" r="59" fill="url(#sky)"/>
+    <path d="M0 149L62 131 86 124 110 104 117 105 139 85 150 83 157 78 186 102 202 98 254 131 288 107 398 175H0Z" fill="#a5b09a"/>
+    <path d="M96 126L154 81 131 108 153 92 118 124 171 101 149 126 193 105 225 139Z" fill="#ece9d6"/>
+    <path d="M0 130Q158 105 249 151Q333 88 451 127V190H0" fill="#819877"/>
+    <g fill="none" stroke="#f8f6ee" stroke-width="2">
+      <path d="M0 132Q147 106 249 153M0 140Q138 110 232 151M0 149Q135 114 222 153M0 160Q118 119 201 151M0 173Q105 123 183 151"/>
+    </g>
+    <path d="M0 180Q118 188 214 148T418 139L548 174V190H0Z" fill="#53705a"/>
+    <path d="M0 181C188 203 229 95 410 133L490 190H0Z" fill="url(#cuts)"/>
+    <path d="M0 157Q178 127 294 190H0" fill="#f8f6ee"/>
+    <path fill="none" stroke="#768c70" stroke-width="2" d="M0 159Q163 129 282 190M0 163Q150 135 251 190M0 167Q134 141 215 190M0 173Q124 147 187 190M0 181Q85 158 150 190"/>
+    <path d="M78 68q7-1 11 4q1-7 11-9M110 55q6 0 9 4q2-5 8-6M59 87q6-1 8 2q2-5 9-6" fill="none" stroke="#49654e" stroke-width="1.8"/>
+  </g>
+  <path d="M535 182Q452 114 357 96T288 88M420 114L402 73M308 89l-37 28" fill="none" stroke="#61452f" stroke-width="7"/>
+  <path d="M533 180Q443 109 357 94T288 86" fill="none" stroke="#e6b770" stroke-width="1.7"/>
+  <g color="#456b50">
+    <use href="#leaf" transform="translate(334 89) rotate(-144) scale(.9 .82)"/>
+    <use href="#leaf" transform="translate(335 93) rotate(173) scale(.84 .77)" color="#203f33"/>
+    <use href="#leaf" transform="translate(395 107) rotate(-72) scale(.67 .91)"/>
+    <use href="#leaf" transform="translate(426 116) rotate(-36) scale(.94 1.06)" color="#193e31"/>
+    <use href="#leaf" transform="translate(421 120) rotate(-8) scale(.9 .78)"/>
+    <use href="#leaf" transform="translate(421 128) rotate(155) scale(.99 1.12)" color="#3c5e40"/>
+    <use href="#leaf" transform="translate(354 88) rotate(-111) scale(.58 .76)" color="#204535"/>
+    <use href="#leaf" transform="translate(323 95) rotate(146) scale(.8 .72)" color="#739052"/>
+    <use href="#leaf" transform="translate(440 136) rotate(128) scale(.48 .64)" color="#234632"/>
+  </g>
+  <g color="#aa3820">
+    <use href="#cherry" transform="translate(316 76) rotate(-33) scale(.86)"/>
+    <use href="#cherry" transform="translate(345 85) rotate(16)" color="#d05b2d"/>
+    <use href="#cherry" transform="translate(313 100) rotate(12)" color="#ce4c25"/>
+    <use href="#cherry" transform="translate(332 108) rotate(-12) scale(.93)"/>
+    <use href="#cherry" transform="translate(393 101) rotate(-29)"/>
+    <use href="#cherry" transform="translate(414 90) rotate(34) scale(.92)" color="#e08130"/>
+    <use href="#cherry" transform="translate(431 107) rotate(42)"/>
+    <use href="#cherry" transform="translate(405 121) rotate(5)" color="#cf4625"/>
+    <use href="#cherry" transform="translate(427 132) rotate(-16) scale(.95)" color="#bf4827"/>
+  </g>
+</svg>

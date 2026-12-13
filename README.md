@@ -2,6 +2,8 @@
 
 # SPK Weighted Product & Sistem Prediksi Kelayakan Supplier Biji Kopi
 
+[**▶ Buka aplikasi di GitHub Codespaces**](https://codespaces.new/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri?ref=feat%2Faplikasi-demo) · [**Runner otomatis**](https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri/actions/workflows/demo.yml) · [**Peta live coding**](docs/live-coding.md)
+
 **Studi Kasus: Warkop Mandiri — Kota Malang**  
 *Sistem Pendukung Keputusan Multi-Kriteria (Weighted Product) yang Naik Kelas Menjadi Sistem Prediksi Berbasis Machine Learning (Decision Tree & Backpropagation Neural Network)*
 
@@ -105,6 +107,34 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
+**Pindah perangkat:** unduh [CSV berisi 60 penawaran riset](web/src/riset-60.csv) atau pilih **Admin → Riset harga → CSV migrasi** untuk seluruh draf terkini, termasuk yang tidak terlihat karena filter. Di perangkat tujuan dengan kriteria yang sama: **Impor CSV → pilih berkas → Impor & lihat hasil**. Gunakan CSV migrasi untuk mengembalikan draf serta menghitung kembali WP harga. Nilai yang belum tersedia tetap kosong. Berkas laporan peringkat hanya untuk dibaca.
+
+**Bukti riset:** buka nama toko untuk sumber, atau **Bukti riset** untuk klaim mutu, jumlah petikan ulasan, wilayah pengiriman dan stok etalase per 14 Desember 2026 WIB. Acuan wawancara: harga jual kopi sangrai Rp120.000–130.000/kg. Perbandingan harga belum mencakup penyusutan, pengolahan dan ongkir. Titik awal kulakan: Tjap Barokah, Merjosari. Grade A–C pada dokumen tim tidak dapat langsung dipetakan ke skala C2 1–5; C4 memerlukan bukti kontinuitas pasokan.
+
+**Demo langsung:** jalankan `demo.cmd`, masuk sebagai Admin atau Pimpinan dan buka [Peringkat](docs/ui/peringkat.webp). Saat pertama kali dijalankan pada database demo kosong dengan konfigurasi awal, aplikasi memuat [60 draf katalog Tokopedia](web/src/riset-60.csv) beserta URL dan catatan pengamatan. 12 Arabika dan 38 Robusta memiliki pasangan harga dan minimum pembelian yang sebanding. Peringkat harga memakai C1 dan C5, tanpa label kelayakan. Tidak perlu impor ulang. Set `WM_DEMO_CATALOG=0` sebelum menjalankan demo pertama untuk mulai tanpa katalog.
+
+WP kelayakan diperbarui otomatis saat penilaian atau konfigurasi berubah dan semua kriteria terisi. Setelah impor Admin memenuhi syarat ML, aplikasi menjalankan kedua rasio otomatis. Pelatihan manual di bawah dapat dipakai untuk mengulang. Aktivasi publik tetap memerlukan pemilihan model oleh Admin.
+
+**Panduan pengguna bergambar v1.3** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.3.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi, halaman 9 untuk riset harga, 11–15 untuk validasi dan ML, serta 18 untuk penambahan kriteria.
+
+**Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp) · [Model ML](docs/ui/model-ml.webp) · [Kelengkapan data](docs/ui/kelengkapan-ml.webp)
+
+**Sekali impor:** di Beranda Admin, pilih **Impor CSV** dan periksa pratinjau. Katalog tanpa nilai hanya mendaftarkan identitas. Untuk [Riset harga](docs/ui/riset-harga.webp), gunakan templat dengan kolom tambahan `mode` berisi `riset` di semua baris, kemudian klik **Impor & lihat hasil**. Simulasi memakai harga/kg dan MOQ dengan bobot aktif yang dinormalisasi ulang. Baris yang tidak dapat dibandingkan muncul di **Perlu dicek**. Unggah ulang untuk memperbarui draf yang sama.
+
+**Penilaian lengkap:** gunakan templat tanpa kolom `mode`, pertahankan kode, nama dan jenis, lalu isi seluruh kriteria aktif dari pemeriksaan nyata. **Simpan … penilaian & hitung WP** membuka Peringkat secara otomatis. Draf riset tidak dihitung sebagai penilaian atau data latih. Catat keputusan pemilik secara independen sebelum menunjukkan hasil.
+
+**Model ML:** cek koneksi, fitur, dan nilai yang kurang per supplier. Admin dapat mengunduh CSV berisi identitas serta nilai riset yang sudah tersedia untuk semua supplier yang belum dinilai. Periksa setiap nilai. Isi `narasumber_name`, `manual_label` (`Layak`, `Dipertimbangkan`, `Tidak Layak`) dan `rationale` hanya untuk keputusan asli pemilik. Sisakan ketiganya kosong pada baris lain. Impor sekali dan konfirmasi keaslian keputusan. Bila ≥60 hasil WP mencakup beberapa kelas dan ≥10 keputusan terkait, pilih **Keduanya → Latih Decision Tree dan BPNN** untuk menjalankan empat eksperimen dengan seed yang sama. Pilih model setelah meninjau evaluasi.
+
+**VM kelompok:** lihat [deployment privat via VPN](deploy/README.md). Akun dan data di VM terpisah dari laptop.
+
+Pada **Seleksi Supplier**, klik **Masuk tim**. Untuk memeriksa penawaran tanpa akun, pilih **Prediksi publik**. Gunakan tombol panah atau geser ke slide ketiga untuk membuka **Panduan penilaian**.
+
+**Windows:** setelah clone, klik `demo.cmd` untuk presentasi atau `live.cmd` untuk edit langsung. Gunakan Python 3.12/3.13, Node.js 22/24 + npm dan MySQL Server 8.0. Skrip membuat database privat di port 3317, memasang dependensi dan menjalankan tiga layanan. Buka [aplikasi lokal](http://127.0.0.1:3000) setelah pesan siap. Gunakan akun lokal `admin`, `penilai`, `pimpinan` di `.demo/akun.env`. Tekan Ctrl+C untuk berhenti.
+
+**GitHub:** buka Codespaces lewat tombol di atas, konfirmasi pembuatan dan tunggu port 3000. Pilih **Ports → 3000 → Open in Browser** jika tab tidak terbuka. Setiap Codespace punya database dan akun sendiri. Di GitHub Actions, **Demo Warkop Mandiri** menjalankan pengujian di runner sementara saat PR. Setelah workflow masuk ke branch default, bisa juga lewat **Run workflow**. [Instruksi tim dan pemetaan fitur UAS](docs/live-coding.md).
+
+Langkah manual di bawah bersifat opsional. Docker memakai database berbeda dari peluncur demo.
+
 ### 1. Clone Repositori & Cek Validasi Lokal
 ```bash
 git clone https://github.com/farrelfaiziaulhaq/spk-supplier-kopi-warkop-mandiri.git
@@ -127,6 +157,7 @@ docker compose up -d mysql adminer
 | `/api/ml/train` | `POST` | Latih DT & BPNN (`StandardScaler` Pipeline) dengan split `70:30` atau `80:20` dan `random_state` |
 | `/api/ml/evaluate-expert` | `POST` | Bandingkan prediksi model terhadap ≥ 10 keputusan manual narasumber (`expert_validations`) |
 | `/api/ml/predict` | `POST` | Prediksi cepat untuk Mode Pengguna Publik menggunakan `feature_schema` model aktif |
+| `/api/ml/readiness` | `GET` | Diagnostik internal algoritma, fitur aktif, jumlah label WP dan keputusan terkait |
 
 ---
 
