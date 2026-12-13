@@ -49,6 +49,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
   );
   const cid = config.config_id;
   let message = "Perubahan tersimpan.";
+  let destination = get("tab");
   let refreshResults = !["activate", "expert"].includes(op);
   const criterion = criteria.find((c) => c.criterion_id === id);
   let newCriterion = 0;
@@ -71,6 +72,8 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       const result = await importFile(q, criteria, f.get("csv"), uid);
       message = result.message;
       refreshResults = result.scored;
+      if (result.research) destination = "riset";
+      if (result.scored) destination = "wp";
       break;
     }
     case "supplement":
@@ -246,7 +249,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
             c.criterion_id,
           ],
         );
-    if (op === "wp") {
+    if (op === "wp" || op === "csv") {
       const items = await latest(q);
       check(items.length, "Belum ada penilaian supplier.");
       for (const item of items)
@@ -265,7 +268,9 @@ async function write(q: DB, user: User, f: FormData, op: string) {
             r.eligibility_label,
           ],
         );
-      message = `${ranked.length} penilaian diperingkat per jenis kopi.`;
+      message =
+        (op === "csv" ? message + " " : "") +
+        `${ranked.length} penilaian diperingkat per jenis kopi.`;
     }
   }
   await q.run(
@@ -278,7 +283,7 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       JSON.stringify({ config_id: version }),
     ],
   );
-  return message;
+  return { message, destination };
 }
 
 export async function submit(f: FormData) {
@@ -328,7 +333,11 @@ export async function submit(f: FormData) {
           },
         );
         msg = result.message;
-      } else msg = await transaction((q) => write(q, user, f, op));
+      } else {
+        const saved = await transaction((q) => write(q, user, f, op));
+        msg = saved.message;
+        tab = saved.destination;
+      }
     }
   } catch (e) {
     failed = true;

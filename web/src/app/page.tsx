@@ -15,11 +15,14 @@ import { WorkspaceFrame } from "./shell";
 import { Access } from "./access";
 import { Action, Coffee, Criteria, Fields, Suppliers, Table } from "./forms";
 import { Models, Ranking } from "./reports";
+import { Research } from "./research";
+import { researchData } from "../research";
 import { Individual, Run } from "./individual";
 
 const menu = {
   beranda: "Beranda",
   supplier: "Supplier",
+  riset: "Riset harga",
   kriteria: "Kriteria",
   bobot: "Bobot",
   nilai: "Penilaian",
@@ -36,6 +39,7 @@ const pages: Record<User["role_name"] | "Publik", Tab[]> = {
   Admin: [
     "beranda",
     "supplier",
+    "riset",
     "kriteria",
     "bobot",
     "nilai",
@@ -47,7 +51,7 @@ const pages: Record<User["role_name"] | "Publik", Tab[]> = {
     "prediksi",
   ],
   Penilai: ["beranda", "nilai", "prediksi"],
-  Pimpinan: ["beranda", "wp", "validasi", "ml", "prediksi"],
+  Pimpinan: ["beranda", "riset", "wp", "validasi", "ml", "prediksi"],
   Publik: ["login", "prediksi"],
 };
 const titles: Record<Tab, string> = {
@@ -169,6 +173,10 @@ async function Workspace({
   const { criteria, config } = await configuration(db);
   const ctx = { tab, version: config.config_id };
   const admin = user.role_name === "Admin";
+  if (tab === "riset")
+    return (
+      <Research admin={admin} {...await researchData(db, criteria, config)} />
+    );
   if (tab === "wp")
     return (
       <Ranking ctx={ctx} criteria={criteria} method={config.labeling_method} />
@@ -270,7 +278,7 @@ async function Workspace({
       notes: string;
       scores: string;
     }>(
-      `SELECT a.assessment_date,s.supplier_code,s.coffee_type,u.full_name,a.notes,GROUP_CONCAT(CONCAT(c.criterion_code,': ',d.numeric_value) ORDER BY c.criterion_id SEPARATOR ' · ') AS scores FROM assessments a JOIN suppliers s USING(supplier_id) JOIN users u ON a.assessed_by=u.user_id JOIN assessment_details d USING(assessment_id) JOIN criteria c USING(criterion_id) GROUP BY a.assessment_id,s.supplier_id,u.user_id ORDER BY a.assessment_id DESC`,
+      `SELECT a.assessment_date,s.supplier_code,s.coffee_type,u.full_name,a.notes,GROUP_CONCAT(CONCAT(c.criterion_code,': ',d.numeric_value) ORDER BY c.criterion_id SEPARATOR ' · ') AS scores FROM assessments a JOIN suppliers s USING(supplier_id) JOIN users u ON a.assessed_by=u.user_id JOIN assessment_details d USING(assessment_id) JOIN criteria c USING(criterion_id) WHERE a.status!='Draft' GROUP BY a.assessment_id,s.supplier_id,u.user_id ORDER BY a.assessment_id DESC`,
     );
     return (
       <>
@@ -423,14 +431,19 @@ async function Workspace({
         </section>
       </>
     );
-  const [stats] = await db.list<{ wp: number; model: string | null }>(
-    "SELECT COUNT(*) AS wp, (SELECT algorithm_name FROM ml_models WHERE is_active=1 LIMIT 1) AS model FROM wp_results WHERE config_id=?",
+  const [stats] = await db.list<{
+    wp: number;
+    model: string | null;
+    drafts: number;
+  }>(
+    "SELECT COUNT(*) AS wp, (SELECT algorithm_name FROM ml_models WHERE is_active=1 LIMIT 1) AS model, (SELECT COUNT(DISTINCT supplier_id) FROM assessments WHERE status='Draft' AND notes LIKE '[Riset CSV] %') AS drafts FROM wp_results WHERE config_id=?",
     [ctx.version],
   );
   // Hanya kirim kolom yang tampil, tanpa kontak supplier atau jawaban pemilik.
   return (
     <Dashboard
       role={user.role_name}
+      drafts={user.role_name === "Penilai" ? 0 : stats.drafts}
       version={ctx.version}
       template={admin ? csvHeader(criteria) : null}
       total={suppliers.length}

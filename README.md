@@ -111,7 +111,9 @@ spk-supplier-kopi-warkop-mandiri/
 
 **Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp)
 
-**CSV:** di Beranda Admin, pilih **Impor CSV**. Katalog referensi dan draf tanpa nilai mendaftarkan identitas saja. Periksa pratinjau lalu klik **Impor … supplier**. Setelah verifikasi lapangan, isi semua kriteria aktif di templat dengan kode, nama dan jenis yang sama. Pilih **Simpan … penilaian**. Gunakan menu Penilaian untuk memperbarui penilaian yang sudah ada.
+**Sekali impor:** di Beranda Admin, pilih **Impor CSV** dan periksa pratinjau. Katalog tanpa nilai hanya mendaftarkan identitas. Untuk [Riset harga](docs/ui/riset-harga.webp), gunakan templat dengan kolom tambahan `mode` berisi `riset` di semua baris, kemudian klik **Impor & lihat hasil**. Simulasi memakai harga/kg dan MOQ dengan bobot aktif yang dinormalisasi ulang. Baris yang tidak dapat dibandingkan muncul di **Perlu dicek**. Unggah ulang untuk memperbarui draf yang sama.
+
+**Penilaian lengkap:** gunakan templat tanpa kolom `mode`, pertahankan kode, nama dan jenis, lalu isi seluruh kriteria aktif dari pemeriksaan nyata. **Simpan … penilaian & hitung WP** membuka Peringkat secara otomatis. Draf riset tidak dihitung sebagai penilaian atau data latih. Catat keputusan pemilik secara independen sebelum menunjukkan hasil.
 
 **VM kelompok:** lihat [deployment privat via VPN](deploy/README.md). Akun dan data di VM terpisah dari laptop.
 

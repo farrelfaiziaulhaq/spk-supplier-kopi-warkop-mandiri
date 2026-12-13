@@ -8,7 +8,14 @@ import {
   type Criterion,
   validValue,
 } from "./domain";
-import { assess, positive, readCsv, required, supplier } from "./records";
+import {
+  assess,
+  detail,
+  positive,
+  readCsv,
+  required,
+  supplier,
+} from "./records";
 
 type Existing = {
   supplier_id: number;
@@ -16,6 +23,7 @@ type Existing = {
   supplier_name: string;
   coffee_type: string;
   assessed: number;
+  draft: number | null;
 };
 const identity = (s: string) => s.trim().toLowerCase();
 const pair = (name: string, type: string) => `${identity(name)}:${type}`;
@@ -45,6 +53,13 @@ export async function planImport(
   const isCatalog =
     catalog.length === header.length &&
     catalog.every((k) => header.includes(k));
+  // Kolom khusus mencegah CSV penilaian yang kurang lengkap berubah diam-diam menjadi riset.
+  const research = header.includes("mode");
+  if (research)
+    check(
+      rows.every((r) => identity(r[header.indexOf("mode")]) === "riset"),
+      "Kolom mode harus berisi riset untuk semua baris. Untuk penilaian lengkap gunakan templat tanpa kolom mode.",
+    );
   const keys = criteria.map(csvKey);
   if (!isCatalog) {
     const missing = metadata.slice(0, 3).filter((k) => !header.includes(k));
@@ -53,7 +68,7 @@ export async function planImport(
       `Kolom wajib belum ada: ${missing.join(", ")}. Unduh Templat CSV.`,
     );
     const extra = header.filter(
-      (k) => ![...metadata, ...keys, "notes"].includes(k),
+      (k) => ![...metadata, ...keys, "notes", "mode"].includes(k),
     );
     check(
       !extra.length,
@@ -61,9 +76,9 @@ export async function planImport(
     );
   }
   const active = keys.filter((k) => header.includes(k));
-  const scored = rows.some((row) =>
-    active.some((k) => row[header.indexOf(k)].trim()),
-  );
+  const scored =
+    !research &&
+    rows.some((row) => active.some((k) => row[header.indexOf(k)].trim()));
   if (scored) {
     const missing = keys.filter((k) => !header.includes(k));
     check(
@@ -72,7 +87,10 @@ export async function planImport(
     );
   }
   const existing = await q.list<Existing>(
-    "SELECT supplier_id,supplier_code,supplier_name,coffee_type,EXISTS(SELECT 1 FROM assessments a WHERE a.supplier_id=s.supplier_id) AS assessed FROM suppliers s",
+    `SELECT supplier_id,supplier_code,supplier_name,coffee_type,
+       EXISTS(SELECT 1 FROM assessments a WHERE a.supplier_id=s.supplier_id AND status!='Draft') AS assessed,
+       (SELECT MAX(assessment_id) FROM assessments a WHERE a.supplier_id=s.supplier_id AND status='Draft' AND notes LIKE '[Riset CSV] %') AS draft
+     FROM suppliers s`,
   );
   const byCode = new Map(existing.map((s) => [identity(s.supplier_code), s]));
   const names = new Set(
@@ -120,10 +138,11 @@ export async function planImport(
           : !names.has(nameKey),
         `${code}: kode, nama atau jenis berbeda dari supplier terdaftar. Cocokkan dengan daftar supplier.`,
       );
-      if (scored) {
+      if (scored || research) {
         for (const c of criteria) {
           const k = csvKey(c),
             raw = cells[k];
+          if (research && !raw) continue;
           check(
             raw,
             `${code}: ${c.criterion_code} (${c.criterion_name}) belum diisi. Lengkapi semua nilai atau kosongkan seluruh kolom nilai untuk impor identitas saja.`,
@@ -140,7 +159,7 @@ export async function planImport(
           }
         }
         check(
-          !prior?.assessed,
+          research || !prior?.assessed,
           `${code} sudah dinilai. Untuk mencatat penilaian baru, buka Penilaian.`,
         );
       } else cells.description = cells.notes ?? "";
@@ -149,6 +168,7 @@ export async function planImport(
         name,
         type,
         id: prior?.supplier_id,
+        draft: prior?.draft,
         read: (k: string) => cells[k] ?? "",
       };
     } catch (e) {
@@ -159,6 +179,8 @@ export async function planImport(
   const added = entries.filter((e) => !e.id).length;
   const summary = {
     scored,
+    research,
+    comparable: entries.filter((e) => e.read("c1") && e.read("c5")).length,
     added,
     total: entries.length,
     arabika: entries.filter((e) => e.type === "Arabika").length,
@@ -166,6 +188,11 @@ export async function planImport(
       .slice(0, 3)
       .map(({ code, name, type }) => ({ code, name, type })),
   };
+  if (research)
+    check(
+      summary.comparable > 0,
+      "Isi harga per kg dan minimum pembelian pada setidaknya satu penawaran riset.",
+    );
   return { entries, summary };
 }
 
@@ -176,23 +203,49 @@ export async function importFile(
   user: number,
 ) {
   const { entries, summary } = await planImport(q, criteria, file);
-  const { added, total, scored } = summary;
+  const { added, total, scored, research } = summary;
   check(
-    added || scored,
+    added || scored || research,
     "Semua supplier sudah terdaftar. Buka Penilaian untuk melengkapi nilainya.",
   );
   for (const [i, item] of entries.entries()) {
     try {
       const id = item.id ?? (await supplier(q, item.read));
       if (scored) await assess(q, criteria, id, user, item.read);
+      if (research) {
+        const notes = `[Riset CSV] ${item.read("source_url")}\n${item.read("notes")}`;
+        let draft = item.draft;
+        if (draft) {
+          await q.run(
+            "UPDATE assessments SET assessed_by=?,assessment_date=NOW(),notes=? WHERE assessment_id=? AND status='Draft'",
+            [user, notes, draft],
+          );
+          await q.run("DELETE FROM assessment_details WHERE assessment_id=?", [
+            draft,
+          ]);
+        } else {
+          draft = (
+            await q.run(
+              "INSERT INTO assessments(supplier_id,assessed_by,status,notes) VALUES(?,?,'Draft',?)",
+              [id, user, notes],
+            )
+          ).insertId;
+        }
+        for (const c of criteria) {
+          const raw = item.read(csvKey(c));
+          if (raw) await detail(q, draft, c, raw);
+        }
+      }
     } catch (e) {
       throw new Notice(
         `Baris ${i + 2}: ${e instanceof Notice ? e.message : "Periksa data dan panjang teks."} Seluruh impor dibatalkan.`,
       );
     }
   }
-  const message = scored
-    ? `${total} penilaian disimpan, ${added} supplier baru.`
-    : `${added} supplier ditambahkan${added < total ? `, ${total - added} sudah terdaftar` : ""}. Lengkapi nilai di Penilaian atau unggah CSV lengkap dengan kode yang sama.`;
-  return { message, scored };
+  const message = research
+    ? `${total} penawaran riset tersimpan. ${summary.comparable} memiliki harga dan minimum pembelian.`
+    : scored
+      ? `${total} penilaian disimpan, ${added} supplier baru.`
+      : `${added} supplier ditambahkan${added < total ? `, ${total - added} sudah terdaftar` : ""}. Lengkapi nilai di Penilaian atau unggah CSV lengkap dengan kode yang sama.`;
+  return { message, scored, research };
 }

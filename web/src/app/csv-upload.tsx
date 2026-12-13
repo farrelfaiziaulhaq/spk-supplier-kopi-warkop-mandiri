@@ -23,7 +23,8 @@ export function CsvUpload({
   const current = useRef(0);
   const { pending } = useFormStatus();
   const report = result?.summary;
-  const ready = report && (report.added > 0 || report.scored);
+  const ready =
+    report && (report.added > 0 || report.scored || report.research);
   async function inspect(file?: File) {
     const id = ++current.current;
     setName(file?.name ?? "");
@@ -73,8 +74,9 @@ export function CsvUpload({
       <div aria-live="polite">
         {!name && (
           <p>
-            Unggah katalog atau draf untuk mendaftarkan supplier. Untuk
-            menambahkan penilaian, isi seluruh kriteria di setiap baris.
+            Pilih CSV riset untuk membandingkan penawaran atau CSV penilaian
+            lengkap untuk langsung menghitung peringkat WP. Katalog tanpa nilai
+            hanya mendaftarkan supplier.
           </p>
         )}
         {name && !result && (
@@ -111,11 +113,13 @@ export function CsvUpload({
               ))}
             </ul>
             <p>
-              {report.scored
-                ? `${report.added} supplier baru dan ${report.total} penilaian lengkap akan disimpan. Hitung ulang WP setelah impor.`
-                : report.added
-                  ? `${report.added} supplier baru. Hanya identitas yang akan disimpan. Lengkapi nilai melalui menu Penilaian atau unggah CSV lengkap dengan kode yang sama.`
-                  : "Semua supplier sudah terdaftar. Buka Penilaian atau unggah CSV lengkap dengan kode yang sama."}
+              {report.research
+                ? `Riset harga: ${report.comparable} dari ${report.total} penawaran bisa dibandingkan. Impor ulang memperbarui draf untuk kode yang sama. Nilai riset tidak dipakai untuk melatih model.`
+                : report.scored
+                  ? `${report.added} supplier baru dan ${report.total} penilaian lengkap akan disimpan. Peringkat WP dihitung otomatis. Catat keputusan pemilik sebelum memperlihatkan hasil.`
+                  : report.added
+                    ? `${report.added} supplier baru. Hanya identitas yang akan disimpan. Lengkapi nilai melalui menu Penilaian atau unggah CSV lengkap dengan kode yang sama.`
+                    : "Semua supplier sudah terdaftar. Buka Penilaian atau unggah CSV lengkap dengan kode yang sama."}
             </p>
           </div>
         )}
@@ -126,9 +130,11 @@ export function CsvUpload({
           <button disabled={pending}>
             {pending
               ? "Menyimpan…"
-              : report.scored
-                ? `Simpan ${report.total} penilaian`
-                : `Impor ${report.added} supplier`}
+              : report.research
+                ? "Impor & lihat hasil"
+                : report.scored
+                  ? `Simpan ${report.total} penilaian & hitung WP`
+                  : `Impor ${report.added} supplier`}
             {!pending && <ArrowRight />}
           </button>
         )}

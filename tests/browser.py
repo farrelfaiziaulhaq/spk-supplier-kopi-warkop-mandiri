@@ -108,9 +108,16 @@ with sync_playwright() as p:
         links = page.locator("nav a").evaluate_all(
             "(links)=>links.map(link=>new URL(link.href).searchParams.get('tab'))"
         )
+        assert ("riset" in links) == (role != "penilai")
         for link in links:
             visit(link)
             expect(page.locator("main section").first).to_be_visible()
+            if link == "riset" and page.locator(".market").count():
+                page.locator(".market .coffee-tabs button").nth(1).click()
+                expect(page.locator(".market section")).to_contain_text("· Robusta")
+                expect(page.locator(".market").get_by_text("Impor CSV")).to_have_count(
+                    int(role == "admin")
+                )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 link
             )

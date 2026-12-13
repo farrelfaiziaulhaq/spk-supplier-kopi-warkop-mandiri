@@ -19,6 +19,7 @@ import { submit } from "../actions";
 const icons: Record<string, string> = {
   beranda: "house-line",
   supplier: "storefront",
+  riset: "coffee-bean",
   kriteria: "list-checks",
   bobot: "sliders-horizontal",
   nilai: "clipboard-text",

@@ -21,6 +21,7 @@ import { Table } from "./forms";
 import { Beans } from "./beans";
 
 type Summary = {
+  drafts: number;
   role: Role;
   version: number;
   total: number;
@@ -40,6 +41,7 @@ type Summary = {
 };
 
 function nextTask({
+  drafts,
   role,
   total,
   complete,
@@ -48,6 +50,7 @@ function nextTask({
   model,
 }: Summary) {
   if (role === "Penilai") return ["nilai", "Buka Penilaian"];
+  if (drafts && !complete) return ["riset", "Lihat hasil riset"];
   if (role === "Admin") {
     if (total > complete) return ["nilai", "Buka Penilaian"];
     if (total < 60) return ["supplier", "Buka Supplier"];
@@ -229,7 +232,14 @@ export function Dashboard(data: Summary) {
             <div className="recent-empty">
               <Coffee />
               <p>
-                Belum ada penilaian{filter === "Semua" ? "" : ` ${filter}`}.
+                {data.drafts && filter === "Semua" ? (
+                  <Link className="link" href="/?tab=riset">
+                    {data.drafts} penawaran riset · Lihat perbandingan{" "}
+                    <ArrowRight />
+                  </Link>
+                ) : (
+                  `Belum ada penilaian${filter === "Semua" ? "" : ` ${filter}`}.`
+                )}
               </p>
             </div>
           )}

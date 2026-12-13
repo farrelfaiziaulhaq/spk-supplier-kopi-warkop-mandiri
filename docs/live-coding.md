@@ -18,6 +18,8 @@
 | Ubah warna atau layout | `web/src/app/style.css` → `:root`, `.split`, `@media` | Simpan lalu cek layar sempit. |
 | Ubah halaman awal | `web/src/app/access.tsx` → `slides`, `web/src/app/access.css` | Judul, foto, warna cahaya dan aksi tiap slide. Coba tombol panah, geser di ponsel, buka menu, lalu tekan Esc. |
 | Uji Beranda | `web/src/app/page.tsx` → `Dashboard`, `web/src/app/dashboard.tsx` → `Progress` | Klik indikator, filter tabel Arabika/Robusta, lalu unduh **Templat CSV** dengan akun Admin. Setelah menambah C6, cek kolom baru pada templat. |
+| Impor sekali dan lihat hasil | `web/src/import-csv.ts` → `planImport`, `web/src/actions.ts` → `write` | CSV lengkap menghitung WP dan membuka Peringkat. CSV dengan `mode=riset` membuka Riset harga. |
+| Tunjukkan simulasi harga | `web/src/research.ts` → `researchData`, `web/src/app/research.tsx` | Admin atau Pimpinan dapat memilih segmen, mencari kode, memeriksa baris tertunda dan mengunduh hasil. Draf tidak masuk `latest`, `wp_results`, validasi atau pelatihan. |
 | Ubah gerakan biji kopi | `web/src/roast-layout.ts` → `beans`, `web/src/roast-scene.ts` → `render` | Koordinat dan ukuran biji, kedalaman kamera Three.js dan respons terhadap penunjuk. Tombol jeda membekukan posisi. |
 | Anggota 1: tunjukkan WP | `web/src/domain.ts` → `normalize`, `rank` | Kelompokkan jenis → pangkat ±bobot → urutkan S → V → label. `app/reports.tsx` → `Ranking` mencetak dan mengekspor. |
 | Anggota 2: ubah form | `web/src/app/forms.tsx` → `Fields`, `SupplierForm`, `CriterionForm` | `name` pada input → `actions.ts` → `records.ts` → transaksi MySQL di `db.ts`. |
@@ -35,7 +37,7 @@
 
 1. **Bobot:** ubah satu angka → **Bandingkan** untuk simulasi → **Simpan acuan** jika memang diminta menerapkan. Poin dinormalisasi otomatis. Untuk perubahan bobot saja, langsung ke langkah 3.
 2. **Kriteria:** tambah kode baru, tipe, batas, satuan, bobot dalam poin. Untuk `Scale`, daftarkan skornya. Buka **Penilaian → Lengkapi kriteria baru**, unduh CSV dua kolom, isi nilai nyata sesuai kode, unggah kembali. Keputusan yang sudah ada tetap merupakan pembanding awal; jangan mengklaim narasumber sudah menilai kriteria baru. Jika tidak tersedia bukti nilai tambahan, tunjukkan form dan laporkan kekurangannya.
-3. **Peringkat → Hitung peringkat**. Periksa dua segmen kopi dan ekspor CSV atau Cetak → Simpan sebagai PDF. Perubahan konfigurasi/data menonaktifkan model lama.
+3. **Peringkat** terbuka otomatis setelah impor penilaian lengkap. Setelah mengubah konfigurasi atau nilai, pilih **Hitung peringkat**. Periksa dua segmen kopi dan ekspor CSV atau Cetak → Simpan sebagai PDF. Perubahan konfigurasi/data penilaian menonaktifkan model lama.
 4. **Model ML** → latih 70:30 dan 80:20, tinjau confusion matrix, metrik per kelas dan kesesuaian pemilik, lalu **Aktifkan model** terpilih → **Prediksi**. Model baru menentukan kolom form publik. Waktu 10 menit harus diukur tim dengan data asli.
 
 ## Bagian individu dan berkas UAS
