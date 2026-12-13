@@ -17,12 +17,10 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / ".demo"
 WINDOWS = os.name == "nt"
-MYSQL = Path(
-    os.getenv(
-        "MYSQL_BIN",
-        r"C:\Program Files\MySQL\MySQL Server 8.0\bin" if WINDOWS else "/usr/sbin",
-    )
-) / ("mysqld.exe" if WINDOWS else "mysqld")
+MYSQL = (
+    Path(os.getenv("MYSQL_BIN", r"C:\Program Files\MySQL\MySQL Server 8.0\bin"))
+    / "mysqld.exe"
+)
 DATA = HOME / "mysql"
 ACCOUNTS = HOME / "akun.env"
 USERS = ("admin", "penilai", "pimpinan")
@@ -48,6 +46,29 @@ def settings():
 
 
 def database(config):
+    if not WINDOWS:
+        # Linux: lepas dari konfigurasi layanan MySQL host. Volume hidup setelah proses berhenti.
+        return subprocess.Popen(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--name",
+                "wm-demo-db",
+                "-p",
+                "127.0.0.1:3317:3306",
+                "-v",
+                "wm-demo-db:/var/lib/mysql",
+                "-e",
+                "MYSQL_ROOT_PASSWORD",
+                "-e",
+                "MYSQL_ROOT_HOST=%",
+                "mysql:8.0",
+                "--default-time-zone=+07:00",
+                "--mysqlx=OFF",
+            ],
+            env={**os.environ, "MYSQL_ROOT_PASSWORD": config["MYSQL_ROOT_PASSWORD"]},
+        )
     if not DATA.exists():
         subprocess.run(
             [
@@ -73,8 +94,6 @@ def database(config):
         "--max-connections=30",
         "--default-time-zone=+07:00",
     ]
-    if not WINDOWS:
-        args.extend([f"--socket={HOME}/mysql.sock", f"--pid-file={HOME}/mysql.pid"])
     if not (HOME / "ready").exists():
         root = config["MYSQL_ROOT_PASSWORD"]
         if not root.isalnum():
@@ -101,11 +120,11 @@ def connect(config):
 
 
 def provision(db, config):
-    if (HOME / "ready").exists():
-        return
     with db.cursor() as cur:
         cur.execute("SHOW DATABASES LIKE %s", ("spk_supplier_kopi",))
         if cur.fetchone():
+            if (HOME / "ready").exists():
+                return
             raise RuntimeError(
                 "Basis data sudah ada. Periksa inisialisasi parsial sebelum melanjutkan."
             )
@@ -117,12 +136,14 @@ def provision(db, config):
             for statement in sql.split(";\n"):
                 if statement.strip():
                     cur.execute(statement)
+        host = "127.0.0.1" if WINDOWS else "%"
         cur.execute(
-            "CREATE USER 'spk_user'@'127.0.0.1' IDENTIFIED BY %s",
-            (config["MYSQL_PASSWORD"],),
+            "CREATE USER 'spk_user'@%s IDENTIFIED BY %s",
+            (host, config["MYSQL_PASSWORD"]),
         )
         cur.execute(
-            "GRANT SELECT,INSERT,UPDATE,DELETE ON spk_supplier_kopi.* TO 'spk_user'@'127.0.0.1'"
+            "GRANT SELECT,INSERT,UPDATE,DELETE ON spk_supplier_kopi.* TO 'spk_user'@%s",
+            (host,),
         )
         for name in USERS:
             password = bcrypt.hashpw(config[name].encode(), bcrypt.gensalt(rounds=12))
@@ -178,14 +199,14 @@ def run():
     children = []
     db = None
     try:
-        for _ in range(60):
+        for _ in range(240):
             if mysql.poll() is not None:
                 raise RuntimeError("MySQL gagal dimulai. Periksa .demo/mysql/*.err")
             try:
                 db = connect(config)
                 break
             except pymysql.OperationalError as exc:
-                if exc.args[0] != 2003:
+                if exc.args[0] not in (2003, 2013):
                     raise
                 time.sleep(0.5)
         if not db:

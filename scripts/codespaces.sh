@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 if [[ ${1:-} == setup ]]; then
   sudo apt-get update
-  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv mysql-server-8.0
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv
+  docker pull mysql:8.0
   python3 scripts/prepare.py --live
 else
   mkdir -p .demo

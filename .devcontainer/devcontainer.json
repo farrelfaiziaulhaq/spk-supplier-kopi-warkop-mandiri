@@ -1,7 +1,10 @@
 {
   "name": "Warkop Mandiri",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "features": {"ghcr.io/devcontainers/features/node:1": {"version":"24"}},
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {"version":"24"},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
   "forwardPorts": [3000],
   "portsAttributes": {"3000":{"label":"Warkop Mandiri","onAutoForward":"openBrowser"}},
   "otherPortsAttributes": {"onAutoForward":"ignore"},
