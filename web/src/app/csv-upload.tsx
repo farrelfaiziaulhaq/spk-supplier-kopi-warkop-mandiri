@@ -116,11 +116,23 @@ export function CsvUpload({
               {report.research
                 ? `Riset harga: ${report.comparable} dari ${report.total} penawaran bisa dibandingkan. Impor ulang memperbarui draf untuk kode yang sama. Nilai riset tidak dipakai untuk melatih model.`
                 : report.scored
-                  ? `${report.added} supplier baru dan ${report.total} penilaian lengkap akan disimpan. Peringkat WP dihitung otomatis. Catat keputusan pemilik sebelum memperlihatkan hasil.`
+                  ? `${report.added} supplier baru dan ${report.total} penilaian lengkap akan disimpan. Peringkat WP dihitung otomatis. ${report.decisions ? "Periksa keputusan pemilik sebelum menyimpan." : "Catat keputusan pemilik sebelum memperlihatkan hasil."}`
                   : report.added
                     ? `${report.added} supplier baru. Hanya identitas yang akan disimpan. Lengkapi nilai melalui menu Penilaian atau unggah CSV lengkap dengan kode yang sama.`
                     : "Semua supplier sudah terdaftar. Buka Penilaian atau unggah CSV lengkap dengan kode yang sama."}
             </p>
+            {report.decisions > 0 && (
+              <label className="line owner-confirm">
+                <input
+                  type="checkbox"
+                  required
+                  name="confirmOwner"
+                  value="yes"
+                />
+                Saya memastikan {report.decisions} keputusan ini berasal dari
+                pemilik sebelum melihat hasil WP.
+              </label>
+            )}
           </div>
         )}
       </div>

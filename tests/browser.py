@@ -131,9 +131,28 @@ with sync_playwright() as p:
             page.get_by_role("button", name="Bandingkan").click()
             expect(page.locator(".legend").nth(1)).to_contain_text("35%")
             visit("ml")
-            if page.get_by_text("Belum ada data untuk ditampilkan.").count():
-                page.get_by_role("button", name="Latih Decision Tree dan BPNN").click()
-                expect(page.get_by_role("status")).to_contain_text("60 hasil WP")
+            expect(
+                page.get_by_text("Model kelayakan supplier", exact=True)
+            ).to_be_visible()
+            expect(page.locator(".learners")).to_contain_text("DecisionTreeClassifier")
+            expect(page.locator(".learners")).to_contain_text(
+                "StandardScaler → MLPClassifier"
+            )
+            page.get_by_role("button", name="80:20").click()
+            expect(page.locator(".split-plan")).not_to_contain_text("70:30")
+            page.get_by_role("button", name="Keduanya").click()
+            expect(page.locator(".split-plan>div")).to_have_count(2)
+            if page.locator(".intake").count():
+                with page.expect_download() as download:
+                    page.locator(".intake button").click()
+                with download.value.path().open(encoding="utf-8-sig") as file:
+                    work = list(csv.reader(file))
+                assert work[0] == header + [
+                    "narasumber_name",
+                    "manual_label",
+                    "rationale",
+                ]
+                assert all(not any(row[-3:]) for row in work[1:])
         else:
             expect(page.locator('nav a[href="/?tab=individu"]')).to_have_count(0)
         page.get_by_role("button", name="Keluar").click()

@@ -33,6 +33,7 @@ class Experiment(BaseModel):
     config_id: int
     random_state: int = Field(default=176, ge=0, le=4294967295)
     train_percent: Literal[70, 80] = 70
+    both_ratios: bool = False
 
 
 class Offer(BaseModel):
@@ -203,6 +204,56 @@ def algorithms(seed):
     }
 
 
+@app.get("/api/ml/readiness", dependencies=private)
+def readiness():
+    """Read only: inspect the actual estimators and current WP population before fitting."""
+    with database() as cur:
+        cur.execute("SELECT config_id FROM weight_configs WHERE is_active=1")
+        config = cur.fetchone()["config_id"]
+        fields = schema(cur)
+        cur.execute(
+            """SELECT eligibility_label, COUNT(*) AS n, COUNT(v.assessment_id) AS expert
+            FROM wp_results w LEFT JOIN expert_validations v USING(assessment_id)
+            WHERE w.config_id=%s GROUP BY eligibility_label""",
+            (config,),
+        )
+        groups = cur.fetchall()
+    models = algorithms(176)
+    network = models["BPNN"]
+    return {
+        "config_id": config,
+        "columns": ["coffee_type", *[f["criterion_code"] for f in fields]],
+        "classes": {g["eligibility_label"]: g["n"] for g in groups},
+        "expert": sum(g["expert"] for g in groups),
+        "algorithms": {
+            "Decision Tree": type(models["Decision Tree"]).__name__,
+            "BPNN": " → ".join(type(step).__name__ for _, step in network.steps),
+        },
+    }
+
+
+def comparisons(params, y):
+    """One partition per ratio, shared by both estimators. Never reuse a fitted pipeline."""
+    import numpy as np
+    from sklearn.model_selection import train_test_split
+
+    _, counts = np.unique(y, return_counts=True)
+    ensure(len(counts) > 1, "Hasil WP hanya satu kelas. Periksa ambang label.")
+    for percent in (70, 80) if params.both_ratios else (params.train_percent,):
+        tr, te = train_test_split(
+            np.arange(len(y)),
+            test_size=(100 - percent) / 100,
+            random_state=params.random_state,
+            stratify=y if counts.min() >= 2 else None,
+        )
+        ensure(
+            len(np.unique(y[tr])) >= 2,
+            "Data latih hanya satu kelas. Periksa pembagian.",
+        )
+        for name, model in algorithms(params.random_state).items():
+            yield percent / 100, tr, te, name, model
+
+
 def audit(cur, params, action):
     cur.execute(
         "INSERT INTO audit_logs(user_id,action,entity_name,entity_id) VALUES(%s,%s,'weight_configs',%s)",
@@ -219,25 +270,11 @@ def train(params: Experiment):
             import joblib
             import numpy as np
             from sklearn.metrics import classification_report, confusion_matrix
-            from sklearn.model_selection import train_test_split
 
             columns = ["coffee_type", *[c["criterion_code"] for c in fields]]
             y = np.array([r["eligibility_label"] for r in rows])
-            _, counts = np.unique(y, return_counts=True)
-            ensure(len(counts) > 1, "Hasil WP hanya satu kelas. Periksa ambang label.")
-            ratio = params.train_percent / 100
-            tr, te = train_test_split(
-                np.arange(len(rows)),
-                test_size=(100 - params.train_percent) / 100,
-                random_state=params.random_state,
-                stratify=y if counts.min() >= 2 else None,
-            )
-            ensure(
-                len(np.unique(y[tr])) >= 2,
-                "Data latih hanya satu kelas. Periksa pembagian.",
-            )
             ART.mkdir(exist_ok=True)
-            for name, model in algorithms(params.random_state).items():
+            for ratio, tr, te, name, model in comparisons(params, y):
                 model.fit(x[tr], y[tr])
                 pred = model.predict(x[te])
                 report = classification_report(
@@ -280,7 +317,9 @@ def train(params: Experiment):
         for path in files:
             path.unlink(missing_ok=True)
         raise
-    return {"message": "Dua model dilatih dan dibandingkan dengan keputusan pemilik."}
+    return {
+        "message": f"{len(files)} model dilatih dan dibandingkan dengan keputusan pemilik."
+    }
 
 
 def load(row):

@@ -5,6 +5,7 @@ import {
   coffees,
   Criterion,
   csvKey,
+  labels,
   Notice,
   validValue,
 } from "./domain";
@@ -90,6 +91,29 @@ export async function assess(
     check(raw, `Nilai ${c.criterion_code} belum diisi.`);
     await detail(q, insertId, c, raw);
   }
+  return insertId;
+}
+export function ownerDecision(name: string, label: string, reason: string) {
+  check(
+    labels.some((l) => l === label),
+    "Keputusan pemilik: pilih Layak, Dipertimbangkan atau Tidak Layak.",
+  );
+  check(
+    name && reason,
+    "Lengkapi nama narasumber dan alasan keputusan pemilik.",
+  );
+  return { name: required(name, 100), label, reason: required(reason) };
+}
+export async function recordDecision(
+  q: DB,
+  id: number,
+  user: number,
+  decision: ReturnType<typeof ownerDecision>,
+) {
+  await q.run(
+    "INSERT INTO expert_validations(assessment_id,narasumber_name,manual_label,rationale,recorded_by) VALUES(?,?,?,?,?)",
+    [id, decision.name, decision.label, decision.reason, user],
+  );
 }
 // Semua jalur (form, CSV awal, pelengkap) memakai aturan nilai yang sama.
 export async function detail(

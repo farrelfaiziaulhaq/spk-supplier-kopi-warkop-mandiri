@@ -115,6 +115,8 @@ spk-supplier-kopi-warkop-mandiri/
 
 **Penilaian lengkap:** gunakan templat tanpa kolom `mode`, pertahankan kode, nama dan jenis, lalu isi seluruh kriteria aktif dari pemeriksaan nyata. **Simpan … penilaian & hitung WP** membuka Peringkat secara otomatis. Draf riset tidak dihitung sebagai penilaian atau data latih. Catat keputusan pemilik secara independen sebelum menunjukkan hasil.
 
+**Model ML:** cek koneksi, fitur, dan nilai yang kurang per supplier. Admin dapat mengunduh CSV berisi identitas serta nilai riset yang sudah tersedia untuk semua supplier yang belum dinilai. Periksa setiap nilai. Isi `narasumber_name`, `manual_label` (`Layak`, `Dipertimbangkan`, `Tidak Layak`) dan `rationale` hanya untuk keputusan asli pemilik. Sisakan ketiganya kosong pada baris lain. Impor sekali dan konfirmasi keaslian keputusan. Bila ≥60 hasil WP mencakup beberapa kelas dan ≥10 keputusan terkait, pilih **Keduanya → Latih Decision Tree dan BPNN** untuk menjalankan empat eksperimen dengan seed yang sama. Pilih model setelah meninjau evaluasi.
+
 **VM kelompok:** lihat [deployment privat via VPN](deploy/README.md). Akun dan data di VM terpisah dari laptop.
 
 Pada **Seleksi Supplier**, klik **Masuk tim**. Untuk memeriksa penawaran tanpa akun, pilih **Prediksi publik**. Gunakan tombol panah atau geser ke slide ketiga untuk membuka **Panduan penilaian**.
@@ -147,6 +149,7 @@ docker compose up -d mysql adminer
 | `/api/ml/train` | `POST` | Latih DT & BPNN (`StandardScaler` Pipeline) dengan split `70:30` atau `80:20` dan `random_state` |
 | `/api/ml/evaluate-expert` | `POST` | Bandingkan prediksi model terhadap ≥ 10 keputusan manual narasumber (`expert_validations`) |
 | `/api/ml/predict` | `POST` | Prediksi cepat untuk Mode Pengguna Publik menggunakan `feature_schema` model aktif |
+| `/api/ml/readiness` | `GET` | Diagnostik internal algoritma, fitur aktif, jumlah label WP dan keputusan terkait |
 
 ---
 

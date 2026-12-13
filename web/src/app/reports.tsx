@@ -1,4 +1,7 @@
-import { db } from "../db";
+import Link from "next/link";
+import { db, ml } from "../db";
+import { Training } from "./training";
+import { ModelInputs } from "./model-inputs";
 import { coffees, Criterion, labels, normalize } from "../domain";
 import { Action, Context, Table } from "./forms";
 import { Button, Export } from "./controls";
@@ -55,6 +58,16 @@ export async function Ranking({
       <section>
         <h2>Weighted Product · {method}</h2>
         <p>{info}</p>
+        <div className="line no-print">
+          <Link className="link" href="/?tab=ml">
+            Model ML →
+          </Link>
+          {!data.length && (
+            <Link className="link" href="/?tab=riset">
+              Lihat riset harga →
+            </Link>
+          )}
+        </div>
         <p>
           {data.length
             ? "Hasil ini mengikuti konfigurasi dan penilaian terbaru."
@@ -100,6 +113,9 @@ type Model = {
   accuracy: number;
   f1_score: number;
   dataset_size: number;
+  feature_columns: string[];
+  precision_score: number;
+  recall_score: number;
   expert_agreement_rate: number | null;
   expert_comparison_json:
     { assessment_id: number; actual: string; predicted: string }[] | null;
@@ -108,7 +124,41 @@ type Model = {
 };
 const fmt = (value: number | null) =>
   value === null ? "Belum dievaluasi" : `${(value * 100).toFixed(2)}%`;
-export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
+type Plan = {
+  config_id: number;
+  expert: number;
+  columns: string[];
+  classes: Record<string, number>;
+  algorithms: Record<string, string>;
+};
+export async function Models({
+  ctx,
+  admin,
+  criteria,
+}: {
+  ctx: Context;
+  admin: boolean;
+  criteria: Criterion[];
+}) {
+  const plan: Plan | null = await ml("readiness").catch(() => null);
+  const current = plan?.config_id === ctx.version ? plan : null;
+  const total = Object.values(current?.classes ?? {}).reduce(
+    (a, b) => a + b,
+    0,
+  );
+  const ready =
+    !!current &&
+    total >= 60 &&
+    current.expert >= 10 &&
+    Object.keys(current.classes).length > 1;
+  const training = current && (
+    <Training
+      admin={admin}
+      ready={ready}
+      total={total}
+      algorithms={current.algorithms}
+    />
+  );
   const models = await db.list<Model>(
     "SELECT e.*,m.model_id,m.is_active FROM ml_experiments e JOIN ml_models m USING(experiment_id) ORDER BY e.config_id DESC,e.f1_score DESC",
   );
@@ -119,8 +169,11 @@ export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
     "Seed",
     "Data",
     "Akurasi",
+    "Presisi makro",
+    "Recall makro",
     "F1 makro",
     "Kesesuaian",
+    "Fitur",
   ];
   const rows = models.map((m) => [
     m.config_id,
@@ -129,59 +182,78 @@ export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
     m.random_state,
     m.dataset_size,
     fmt(m.accuracy),
+    fmt(m.precision_score),
+    fmt(m.recall_score),
     fmt(m.f1_score),
     fmt(m.expert_agreement_rate),
+    m.feature_columns.join(" · "),
   ]);
   return (
     <>
-      <section className="no-print">
-        <h2>Evaluasi model</h2>
-        <p>
-          Minimal 60 hasil WP dan 10 keputusan pemilik untuk penilaian yang
-          sama. Latih kedua algoritma pada masing-masing rasio. Hasil diurutkan
-          berdasarkan F1 makro per konfigurasi.
-        </p>
-        {admin && (
-          <Action op="train" ctx={ctx}>
-            <div className="grid-fields">
-              <label>
-                Rasio latih : uji
-                <select name="split">
-                  <option value="70">70 : 30</option>
-                  <option value="80">80 : 20</option>
-                </select>
-              </label>
-              <label>
-                Random state
-                <input
-                  type="number"
-                  min="0"
-                  max="4294967295"
-                  step="1"
-                  required
-                  defaultValue="176"
-                  name="seed"
-                />
-              </label>
+      <section className="model-intro no-print">
+        <div className="between">
+          <h2>Model kelayakan supplier</h2>
+          {current && <span className="live">Layanan ML terhubung</span>}
+        </div>
+        {!current ? (
+          <p className="alert error" role="alert">
+            {plan
+              ? "Konfigurasi telah berubah."
+              : "Layanan ML belum merespons."}{" "}
+            Muat ulang halaman.
+          </p>
+        ) : (
+          <>
+            <p>Fitur: {current.columns.join(" · ")}.</p>
+            {admin && ready ? (
+              <Action op="train" ctx={ctx}>
+                {training}
+              </Action>
+            ) : (
+              training
+            )}
+            <div className="line">
+              <Link className="link" href="/?tab=wp">
+                {total} / 60 hasil WP →
+              </Link>
+              <Link className="link" href="/?tab=validasi">
+                {current.expert} / 10 keputusan pemilik →
+              </Link>
             </div>
-            <Button>Latih Decision Tree dan BPNN</Button>
-          </Action>
+            {total > 0 && (
+              <small>
+                {labels
+                  .map((l) => `${l}: ${current.classes[l] ?? 0}`)
+                  .join(" · ")}
+              </small>
+            )}
+            {!ready && (
+              <p>
+                {total < 60
+                  ? "Lengkapi penilaian dan hitung WP untuk membuka pelatihan."
+                  : current.expert < 10
+                    ? "Catat keputusan pemilik untuk penilaian yang diperingkat."
+                    : "Hasil WP hanya satu kelas. Periksa ambang label."}
+              </p>
+            )}
+          </>
         )}
-        {models.some((m) => m.config_id === ctx.version) && (
+        {ready && models.some((m) => m.config_id === ctx.version) && (
           <Action op="evaluate" ctx={ctx}>
             <Button>Evaluasi ulang keputusan pemilik</Button>
           </Action>
         )}
       </section>
-      <section>
-        <div className="line between">
-          <h2>Riwayat eksperimen</h2>
-          {!!rows.length && (
+      {!ready && <ModelInputs criteria={criteria} admin={admin} />}
+      {rows.length > 0 && (
+        <section>
+          <div className="line between">
+            <h2>Riwayat eksperimen</h2>
             <Export name="evaluasi" rows={[head, ...rows]} print />
-          )}
-        </div>
-        <Table head={head} rows={rows} />
-      </section>
+          </div>
+          <Table head={head} rows={rows} />
+        </section>
+      )}
       {models.map((m) => (
         <section key={m.model_id}>
           <h2>
@@ -189,7 +261,8 @@ export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
           </h2>
           <p>
             Konfigurasi {m.config_id} · Latih {m.train_ratio * 100}% · Seed{" "}
-            {m.random_state}
+            {m.random_state} · Akurasi {fmt(m.accuracy)} · F1 makro{" "}
+            {fmt(m.f1_score)}
           </p>
           <Table
             head={["Kelas", "Presisi", "Recall", "F1", "Jumlah"]}
@@ -223,6 +296,7 @@ export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
             ])}
           />
           {admin &&
+          ready &&
           m.config_id === ctx.version &&
           !m.is_active &&
           m.expert_agreement_rate !== null ? (
@@ -234,6 +308,7 @@ export async function Models({ ctx, admin }: { ctx: Context; admin: boolean }) {
           ) : null}
         </section>
       ))}
+      {ready && <ModelInputs criteria={criteria} admin={admin} />}
     </>
   );
 }

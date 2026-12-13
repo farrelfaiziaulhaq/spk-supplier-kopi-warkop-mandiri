@@ -2,6 +2,7 @@
 @import "./access.css";
 @import "./dashboard.css";
 @import "./import.css";
+@import "./models.css";
 @font-face {
   font-family: DM;
   src: url(/dm-sans-latin-wght-normal.woff2);

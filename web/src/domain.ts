@@ -123,6 +123,11 @@ export const metadata = [
   "phone",
   "source_url",
 ];
+export const ownerFields = [
+  "narasumber_name",
+  "manual_label",
+  "rationale",
+] as const;
 export function csvHeader(criteria: Feature[]) {
   return [...metadata, ...criteria.map(csvKey), "notes"];
 }

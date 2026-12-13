@@ -32,7 +32,12 @@ export async function POST(request: Request) {
       coffee_type: f.get("coffee_type"),
       values,
     });
-    return Response.json({ message: `${data.label} · ${data.model}` });
+    const time = new Date().toLocaleString("id-ID", {
+      timeZone: "Asia/Jakarta",
+    });
+    return Response.json({
+      message: `${data.label} · ${data.model} · ${time} WIB. Rekomendasi awal untuk ditinjau pemilik.`,
+    });
   } catch (e) {
     return Response.json(
       { message: e instanceof Notice ? e.message : "Prediksi belum tersedia." },

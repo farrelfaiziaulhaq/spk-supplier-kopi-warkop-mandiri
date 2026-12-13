@@ -16,8 +16,16 @@ import {
   startSession,
   transaction,
 } from "./db";
-import { check, labels, Notice, rank, User, validValue } from "./domain";
-import { assess, positive, required, supplier, text } from "./records";
+import { check, Notice, rank, User, validValue } from "./domain";
+import {
+  assess,
+  ownerDecision,
+  recordDecision,
+  positive,
+  required,
+  supplier,
+  text,
+} from "./records";
 
 const throttle = rateLimit(18);
 export async function previewCsv(file: File) {
@@ -69,7 +77,13 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       break;
     }
     case "csv": {
-      const result = await importFile(q, criteria, f.get("csv"), uid);
+      const result = await importFile(
+        q,
+        criteria,
+        f.get("csv"),
+        uid,
+        get("confirmOwner") === "yes",
+      );
       message = result.message;
       refreshResults = result.scored;
       if (result.research) destination = "riset";
@@ -161,19 +175,14 @@ async function write(q: DB, user: User, f: FormData, op: string) {
       break;
     case "expert": {
       check(
-        labels.some((l) => l === get("label")) &&
-          (await latest(q)).some((a) => a.assessment_id === id),
+        (await latest(q)).some((a) => a.assessment_id === id),
         "Pilih penilaian terbaru dan keputusan.",
       );
-      await q.run(
-        "INSERT INTO expert_validations(assessment_id,narasumber_name,manual_label,rationale,recorded_by) VALUES(?,?,?,?,?)",
-        [
-          id,
-          required(get("expert"), 100),
-          get("label"),
-          required(get("reason")),
-          uid,
-        ],
+      await recordDecision(
+        q,
+        id,
+        uid,
+        ownerDecision(get("expert"), get("label"), get("reason")),
       );
       await q.run(
         "UPDATE ml_experiments SET expert_agreement_rate=NULL,expert_comparison_json=NULL WHERE config_id=?",
@@ -329,7 +338,9 @@ export async function submit(f: FormData) {
             user_id: user.user_id,
             config_id: Number(f.get("version")),
             random_state: params?.seed ?? Number(f.get("seed")),
-            train_percent: params?.split ?? Number(f.get("split") || 70),
+            train_percent:
+              params?.split ?? (text(f, "split") === "80" ? 80 : 70),
+            both_ratios: op === "train" && text(f, "split") === "both",
           },
         );
         msg = result.message;

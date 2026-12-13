@@ -38,10 +38,12 @@ export function Export({
   rows,
   name,
   print = false,
+  caption,
 }: {
   rows: (string | number)[][];
   name: string;
   print?: boolean;
+  caption?: string;
 }) {
   function download() {
     const data = rows
@@ -71,7 +73,8 @@ export function Export({
     <div className="line no-print">
       <button type="button" className="secondary" onClick={download}>
         <Download />
-        {print ? "CSV" : name === "templat" ? "Templat CSV" : "Unduh CSV"}
+        {caption ??
+          (print ? "CSV" : name === "templat" ? "Templat CSV" : "Unduh CSV")}
       </button>
       {print && (
         <button

@@ -65,7 +65,7 @@ const titles: Record<Tab, string> = {
   nilai: "Penilaian supplier",
   validasi: "Keputusan pemilik",
   wp: "Peringkat supplier",
-  ml: "Model prediksi",
+  ml: "Model ML",
 };
 type Search = {
   tab?: string;
@@ -181,7 +181,8 @@ async function Workspace({
     return (
       <Ranking ctx={ctx} criteria={criteria} method={config.labeling_method} />
     );
-  if (tab === "ml") return <Models ctx={ctx} admin={admin} />;
+  if (tab === "ml")
+    return <Models ctx={ctx} admin={admin} criteria={criteria} />;
   if (tab === "audit") {
     const logs = await db.list<{
       created_at: string;

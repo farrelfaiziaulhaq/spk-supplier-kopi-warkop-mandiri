@@ -5,12 +5,15 @@ import {
   csvKey,
   metadata,
   Notice,
+  ownerFields,
   type Criterion,
   validValue,
 } from "./domain";
 import {
   assess,
   detail,
+  ownerDecision,
+  recordDecision,
   positive,
   readCsv,
   required,
@@ -68,7 +71,8 @@ export async function planImport(
       `Kolom wajib belum ada: ${missing.join(", ")}. Unduh Templat CSV.`,
     );
     const extra = header.filter(
-      (k) => ![...metadata, ...keys, "notes", "mode"].includes(k),
+      (k) =>
+        ![...metadata, ...keys, "notes", "mode", ...ownerFields].includes(k),
     );
     check(
       !extra.length,
@@ -138,6 +142,18 @@ export async function planImport(
           : !names.has(nameKey),
         `${code}: kode, nama atau jenis berbeda dari supplier terdaftar. Cocokkan dengan daftar supplier.`,
       );
+      const withDecision = ownerFields.some((k) => cells[k]);
+      check(
+        !withDecision || scored,
+        "Keputusan pemilik hanya dapat diimpor bersama penilaian lengkap.",
+      );
+      const decision = withDecision
+        ? ownerDecision(
+            cells.narasumber_name,
+            cells.manual_label,
+            cells.rationale,
+          )
+        : null;
       if (scored || research) {
         for (const c of criteria) {
           const k = csvKey(c),
@@ -164,6 +180,7 @@ export async function planImport(
         );
       } else cells.description = cells.notes ?? "";
       return {
+        decision,
         code,
         name,
         type,
@@ -180,6 +197,7 @@ export async function planImport(
   const summary = {
     scored,
     research,
+    decisions: entries.filter((e) => e.decision).length,
     comparable: entries.filter((e) => e.read("c1") && e.read("c5")).length,
     added,
     total: entries.length,
@@ -201,8 +219,13 @@ export async function importFile(
   criteria: Criterion[],
   file: FormDataEntryValue | null,
   user: number,
+  confirmed = false,
 ) {
   const { entries, summary } = await planImport(q, criteria, file);
+  check(
+    !summary.decisions || confirmed,
+    "Konfirmasi dulu bahwa keputusan berasal dari pemilik.",
+  );
   const { added, total, scored, research } = summary;
   check(
     added || scored || research,
@@ -211,7 +234,11 @@ export async function importFile(
   for (const [i, item] of entries.entries()) {
     try {
       const id = item.id ?? (await supplier(q, item.read));
-      if (scored) await assess(q, criteria, id, user, item.read);
+      if (scored) {
+        const assessment = await assess(q, criteria, id, user, item.read);
+        if (item.decision)
+          await recordDecision(q, assessment, user, item.decision);
+      }
       if (research) {
         const notes = `[Riset CSV] ${item.read("source_url")}\n${item.read("notes")}`;
         let draft = item.draft;
@@ -245,7 +272,7 @@ export async function importFile(
   const message = research
     ? `${total} penawaran riset tersimpan. ${summary.comparable} memiliki harga dan minimum pembelian.`
     : scored
-      ? `${total} penilaian disimpan, ${added} supplier baru.`
+      ? `${total} penilaian disimpan, ${added} supplier baru, ${summary.decisions} keputusan pemilik.`
       : `${added} supplier ditambahkan${added < total ? `, ${total - added} sudah terdaftar` : ""}. Lengkapi nilai di Penilaian atau unggah CSV lengkap dengan kode yang sama.`;
   return { message, scored, research };
 }
