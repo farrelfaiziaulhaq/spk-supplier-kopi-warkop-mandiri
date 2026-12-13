@@ -4,7 +4,7 @@
 
 1. Windows: masuk folder proyek, klik `live.cmd`. Untuk presentasi tanpa mengedit, klik `demo.cmd` sebagai gantinya. Jika MySQL ada di lokasi lain, set `MYSQL_BIN` ke folder `bin` MySQL. Instalasi pertama perlu internet.
 2. Alternatif di GitHub: **Code → Codespaces → Create codespace** di branch aplikasi. Buka port 3000. Jika Codespace sudah ada, lanjutkan Codespace yang sama agar data tetap tersedia. Cek `.demo/live.log` bila gagal memulai.
-3. Buka `.demo/akun.env` secara privat. Tiga baris pertama berisi akun. Jangan tampilkan file ini saat berbagi layar. Buka `http://127.0.0.1:3000` di laptop atau tautan port 3000 di Codespaces. Login `admin` untuk semua menu, termasuk **Individu**.
+3. Buka `.demo/akun.env` secara privat. Tiga baris pertama berisi akun. Jangan tampilkan file ini saat berbagi layar. Buka `http://127.0.0.1:3000` di laptop atau tautan port 3000 di Codespaces. Pada **Seleksi Supplier**, pilih **Masuk tim** lalu gunakan akun `admin` untuk semua menu, termasuk **Individu**. Akses **Prediksi publik** tersedia tanpa masuk.
 4. Saat edit, `Ctrl+P` di VS Code → ketik nama file → `Ctrl+F` nama fungsi → ubah → `Ctrl+S`. Next.js memperbarui halaman, FastAPI memuat ulang `app/`. Jika perlu, muat ulang browser. Untuk menutup launcher di laptop tekan `Ctrl+C` lalu tunggu MySQL berhenti. Port lokal: 3000 web, 8000 ML, 3317 MySQL.
 
 **GitHub Actions:** workflow `demo.yml` menyiapkan dependensi, membangun web, menguji aturan dan menjalankan tiga layanan serta Chromium. Runner ditutup setelah tes. Bukti: log `Demo Warkop Mandiri`. Codespaces dan Actions mengikuti izin dan kuota akun. Jangan hapus `.demo/` atau `ml-service/artifacts/` tanpa cadangan; kedua folder ini tidak disinkronkan lewat Git.
@@ -16,7 +16,8 @@
 | Ganti judul atau urutan menu | `web/src/app/page.tsx` → `titles`, `pages` | Nama tab → judul → komponen. Hak tulis juga diperiksa di `actions.ts` → `submit`. |
 | Tambah tampilan rekap | `web/src/app/page.tsx` → `Workspace`, `Penilaian terbaru` | Data `items` adalah penilaian terakhir, `complete` sudah lolos validasi. |
 | Ubah warna atau layout | `web/src/app/style.css` → `:root`, `.split`, `@media` | Simpan lalu cek layar sempit. |
-| Ubah animasi kopi | `web/src/app/shell.tsx` → `Gallery` dan `web/src/app/access.css` → `elapsed` | Urutan gambar, teks dan durasi galeri login. `coffee-cloud.tsx` menggerakkan bentuk dari `web/src/bean.ts`. |
+| Ubah halaman awal | `web/src/app/access.tsx` → `slides`, `web/src/app/access.css` | Judul, foto, warna cahaya dan aksi tiap slide. Coba tombol panah, geser di ponsel, buka menu, lalu tekan Esc. |
+| Ubah gerakan biji kopi | `web/src/roast-layout.ts` → `beans`, `web/src/roast-scene.ts` → `render` | Koordinat dan ukuran biji, kedalaman kamera Three.js dan respons terhadap penunjuk. Tombol jeda membekukan posisi. |
 | Anggota 1: tunjukkan WP | `web/src/domain.ts` → `normalize`, `rank` | Kelompokkan jenis → pangkat ±bobot → urutkan S → V → label. `app/reports.tsx` → `Ranking` mencetak dan mengekspor. |
 | Anggota 2: ubah form | `web/src/app/forms.tsx` → `Fields`, `SupplierForm`, `CriterionForm` | `name` pada input → `actions.ts` → `records.ts` → transaksi MySQL di `db.ts`. |
 | Tambah pemeriksaan nilai | `web/src/domain.ts` → `validValue` | Dipakai saat isi form, impor, WP, prediksi. Sesuaikan validasi `vector` di Python jika aturannya baru. |

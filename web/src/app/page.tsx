@@ -9,7 +9,8 @@ import {
 import { configuration, db, latest, session } from "../db";
 import { Feature, labels, Supplier, User, validValue } from "../domain";
 import { Button, Export, Predict, Weights } from "./controls";
-import { Access, WorkspaceFrame } from "./shell";
+import { WorkspaceFrame } from "./shell";
+import { Access } from "./access";
 import { Action, Coffee, Criteria, Fields, Suppliers, Table } from "./forms";
 import { Models, Ranking } from "./reports";
 import { Individual, Run } from "./individual";
@@ -78,7 +79,11 @@ export default async function Page({
   );
   if (!user)
     return (
-      <Access publicMode={tab === "prediksi"} message={message}>
+      <Access
+        key={tab + String(!!msg)}
+        publicMode={tab === "prediksi"}
+        message={message}
+      >
         {tab === "prediksi" ? <Public /> : null}
       </Access>
     );

@@ -14,13 +14,13 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #101010;
-  --card: #191918;
-  --ink: #fbf6ed;
-  --muted: #b0aba5;
+  --bg: #0d0c11;
+  --card: #18171f;
+  --ink: #f8f6fd;
+  --muted: #b2adbf;
   --line: #ffffff19;
   --edge: #ffffff2e;
-  --accent: #f2b475;
+  --accent: #ceacff;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(20px, 2.25vw, 36px);
 }
@@ -34,8 +34,8 @@ body {
   min-width: 300px;
 }
 ::selection {
-  background: #fbc28b;
-  color: #201b16;
+  background: var(--accent);
+  color: #1a1024;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -92,10 +92,9 @@ small {
   align-items: center;
   gap: 10px;
   font:
-    560 20px Fraunces,
-    Georgia,
-    serif;
-  color: #fff6e8;
+    770 20px DM,
+    sans-serif;
+  color: white;
   white-space: nowrap;
 }
 .brand:before {
@@ -139,7 +138,7 @@ a svg,
 }
 button,
 .primary {
-  color: #23160e;
+  color: #1a1024;
   background: var(--accent);
   border-radius: 10px;
   padding: 0 18px;
@@ -162,8 +161,8 @@ button:not(.quiet, .secondary):hover:before,
 }
 button:not(.quiet, .secondary):hover,
 .primary:hover {
-  background: #ffc993;
-  box-shadow: 0 4px 22px #faaf5b20;
+  background: #e1caff;
+  box-shadow: 0 4px 22px #ba84fd24;
   transform: translateY(-2px);
 }
 button:disabled {
@@ -187,7 +186,7 @@ button:active,
   color: var(--accent);
 }
 .link:hover {
-  color: #ffe0bd;
+  color: #ecdfff;
 }
 .link:hover svg,
 .primary:hover svg,
@@ -199,7 +198,7 @@ button:active,
   padding: 0 13px;
   font-size: 13px;
   background: transparent;
-  color: #d9d3cc;
+  color: #dcd7e5;
 }
 .secondary {
   border: 1px solid var(--edge);
@@ -209,14 +208,14 @@ button:active,
 .secondary:hover {
   background: #ffffff0d;
   color: var(--accent);
-  border-color: #f2b47577;
+  border-color: #ceacff77;
 }
 .quiet:hover .lucide-rotate-ccw {
   transform: rotate(-60deg);
 }
 dialog {
   color: var(--ink);
-  background: #1d1c1b;
+  background: #1d1b25;
   margin: auto;
   border: 1px solid var(--edge);
   padding: 28px;
@@ -228,7 +227,7 @@ dialog[open] {
   animation: arrive 0.32s var(--ease);
 }
 dialog::backdrop {
-  background: #060403aa;
+  background: #05020aaa;
   backdrop-filter: blur(8px);
 }
 dialog h3 {
@@ -241,7 +240,7 @@ dialog h3 {
   min-height: 100dvh;
 }
 .workspace header {
-  background: #151514;
+  background: #131219;
   border-right: 1px solid var(--line);
   height: 100dvh;
   position: sticky;
@@ -267,7 +266,7 @@ dialog h3 {
 .rail-top button {
   width: 100%;
   justify-content: start;
-  color: #d8d1c8;
+  color: #dcd7e5;
   background: transparent;
   padding-left: 14px;
 }
@@ -292,7 +291,7 @@ nav a,
   min-height: 43px;
   padding: 0 14px;
   border-radius: 9px;
-  color: #b7b4af;
+  color: #b9b6c6;
   font-size: 14px;
   font-weight: 520;
   transition:
@@ -313,8 +312,8 @@ nav a[aria-current] {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(100deg, #f2b47520, #f2b4750d);
-  border: 1px solid #f2b47521;
+  background: linear-gradient(100deg, #c597ff24, #c597ff0d);
+  border: 1px solid #c597ff21;
   border-radius: inherit;
 }
 nav a:is([href$="validasi"], [href$="individu"]) {
@@ -329,12 +328,12 @@ nav a:is([href$="validasi"], [href$="individu"]):before {
 }
 .rail-end {
   margin-top: auto;
-  color: #ada69d;
+  color: var(--muted);
   font-size: 12px;
 }
 .desk {
   min-width: 0;
-  background: radial-gradient(ellipse at 90% 0%, #bd75300c, transparent 46%);
+  background: radial-gradient(ellipse at 90% 0%, #9b5bf317, transparent 46%);
 }
 .tools {
   display: flex;
@@ -408,7 +407,7 @@ main > form > section + section {
   align-items: start;
   justify-content: end;
   overflow: hidden;
-  background: #17120f;
+  background: #17101f;
   min-height: 320px;
 }
 .feature:before,
@@ -428,10 +427,10 @@ main > form > section + section {
 .feature:after {
   background: linear-gradient(
     0deg,
-    #100d0cff 4%,
-    #100d0ced 30%,
-    #100d0c90 64%,
-    #100d0c0a
+    #100d19ff 4%,
+    #100d19ed 30%,
+    #170f2690 64%,
+    #25103b22
   );
 }
 .feature > svg,
@@ -445,7 +444,7 @@ main > form > section + section {
     serif;
 }
 .feature p {
-  color: #d5cdc5;
+  color: #dcd7e5;
 }
 .metric {
   margin: 25px 0 6px;
@@ -466,13 +465,13 @@ progress {
   border-radius: 6px;
   width: 100%;
   height: 6px;
-  background: #353433;
+  background: #34323f;
   overflow: hidden;
   margin-bottom: 18px;
   accent-color: var(--accent);
 }
 progress::-webkit-progress-bar {
-  background: #353433;
+  background: #34323f;
 }
 progress::-webkit-progress-value {
   background: var(--accent);
@@ -492,7 +491,7 @@ label {
 input,
 select,
 textarea {
-  background: #101010;
+  background: var(--bg);
   color: var(--ink);
   font: inherit;
   font-weight: 450;
@@ -509,13 +508,13 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #918e8a;
+  color: #9692a2;
 }
 :is(input:not([type="checkbox"], [type="range"]), textarea, select):focus,
 .field:focus-within {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #f2b47516;
+  box-shadow: 0 0 0 3px #ceacff20;
 }
 select {
   cursor: pointer;
@@ -666,15 +665,15 @@ th {
   overflow-wrap: anywhere;
 }
 th {
-  color: #cecbc6;
-  background: #242321;
+  color: #d3cfdf;
+  background: #252330;
   font-size: 13px;
 }
 tr {
   transition: background 0.17s;
 }
 tr:hover {
-  background: #f3b87309;
+  background: #ceacff0a;
 }
 .stats b {
   font:
@@ -965,7 +964,7 @@ section > .line + .slider {
     --ink: black;
     --card: white;
     --muted: #373737;
-    --accent: #693d1d;
+    --accent: #432468;
     --line: #ccc;
   }
   .workspace,

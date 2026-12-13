@@ -1,5 +1,6 @@
 """Smoke test on the isolated demo, without adding supplier data."""
 
+import re
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -12,23 +13,55 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--disable-gpu"])
     for role in ["admin", "penilai", "pimpinan"]:
         page = browser.new_page(
-            viewport={"width": 1366 if role == "admin" else 390, "height": 850}
+            viewport={"width": 1366 if role == "admin" else 390, "height": 850},
+            reduced_motion="reduce" if role == "pimpinan" else "no-preference",
         )
         page.set_default_timeout(15000)
         errors = []
         page.on("pageerror", errors.append)
         page.goto(url)
+        expect(page.locator("h1")).to_have_text("Seleksi Supplier")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        dialog = page.get_by_role("dialog")
         if role == "admin":
-            expect(page.locator("canvas[data-ready=true]")).to_be_visible()
-            page.get_by_role("button", name="Jeda galeri").click()
-            page.get_by_role("button", name="Foto berikutnya").click()
-            expect(page.locator('img[src="/roaster.webp"]')).to_be_visible()
-            page.get_by_role("button", name="Panduan").click()
-            expect(page.get_by_role("dialog")).to_be_visible()
+            bean = page.locator(".bean-space img").first
+            expect(bean).to_be_visible(timeout=15000)
+            page.get_by_role("button", name="Jeda animasi").click()
+            frozen = bean.evaluate("img=>img.style.transform")
+            page.mouse.move(640, 340, steps=8)
+            assert bean.evaluate("img=>img.style.transform") == frozen
+            page.get_by_role("button", name="Putar animasi").click()
+            page.wait_for_function(
+                "before=>document.querySelector('.bean-space img').style.transform !== before",
+                arg=frozen,
+            )
+            page.get_by_role("button", name="Slide berikutnya").click()
+            expect(page.locator("h1")).to_have_text("Prediksi Kelayakan")
+            page.get_by_role("link", name="Cek penawaran").click()
+            expect(dialog).to_have_accessible_name("Prediksi kelayakan")
+            expect(dialog.locator("input[name=weight]")).to_have_count(0)
+            expect(dialog.locator("section")).to_be_visible()
             page.keyboard.press("Escape")
+            expect(page).to_have_url(url)
+            page.keyboard.press("ArrowLeft")
+            page.get_by_role("button", name="Buka panduan").click()
+            expect(dialog).to_have_accessible_name("Panduan penilaian")
+            page.keyboard.press("Escape")
+            page.keyboard.press("ArrowRight")
+        if role == "pimpinan":
+            expect(page.locator(".still-beans")).to_be_visible()
+            expect(page.get_by_role("button", name="Jeda animasi")).to_be_hidden()
+            page.get_by_role("button", name="Buka menu").click()
+            expect(dialog).to_have_accessible_name("Menu")
+        entry = dialog if role == "pimpinan" else page.locator(".stage")
+        entry.get_by_role(
+            "button", name=re.compile("^Masuk tim$", re.IGNORECASE)
+        ).click()
+        expect(dialog).to_have_accessible_name("Masuk tim")
+        expect(page.locator("input[name=username]")).to_be_focused()
         page.fill("input[name=username]", role)
         page.fill("input[name=password]", accounts[role])
-        page.get_by_role("button", name="Masuk").click()
+        dialog.get_by_role("button", name="Masuk", exact=True).click()
         expect(page.locator("h1")).to_have_text("Ringkasan pengadaan", timeout=25000)
 
         # Follow Next.js links like a presenter instead of reloading the dev server
@@ -63,7 +96,7 @@ with sync_playwright() as p:
         else:
             expect(page.locator('nav a[href="/?tab=individu"]')).to_have_count(0)
         page.get_by_role("button", name="Keluar").click()
-        expect(page.locator("h1")).to_have_text("Selamat datang.")
+        expect(page.locator("h1")).to_have_text("Seleksi Supplier")
         assert not errors, errors
         print(role, len(links), "halaman OK")
         page.close()
