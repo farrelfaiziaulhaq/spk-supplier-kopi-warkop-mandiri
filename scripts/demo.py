@@ -266,7 +266,13 @@ def run():
     finally:
         for child in children:
             if child.poll() is None:
-                child.terminate()
+                if WINDOWS and live:
+                    # Pengawas reload menjalankan proses tambahan untuk setiap server.
+                    subprocess.run(
+                        ["taskkill", "/PID", str(child.pid), "/T", "/F"], check=False
+                    )
+                else:
+                    child.terminate()
         if mysql.poll() is None:
             if db:
                 if not db.open:

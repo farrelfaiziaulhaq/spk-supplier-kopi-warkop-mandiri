@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import secrets
 import uuid
@@ -6,18 +7,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 
-import joblib
-import numpy as np
 import pymysql
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
-from sklearn.metrics import classification_report, confusion_matrix
-from sklearn.model_selection import train_test_split
-from sklearn.neural_network import MLPClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT.parent / ".env")
@@ -108,7 +101,7 @@ def vector(fields, coffee, values):
         v = values.get(code)
         ensure(
             v is not None
-            and np.isfinite(v)
+            and math.isfinite(v)
             and v > 0
             and v >= f["min_value"]
             and (not f["max_value"] or v <= f["max_value"])
@@ -160,6 +153,9 @@ def dataset(cur, params, training):
     )
     fields = schema(cur)
     ensure(fields, "Kriteria aktif belum tersedia.")
+    # Tunda pustaka numerik sampai dataset memenuhi syarat, terutama saat live coding.
+    import numpy as np
+
     x = np.array(
         [vector(fields, r["coffee_type_scope"], json.loads(r["scores"])) for r in rows],
         dtype=float,
@@ -186,6 +182,11 @@ def compare(cur, model, rows, x, experiment):
 
 
 def algorithms(seed):
+    from sklearn.neural_network import MLPClassifier
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.tree import DecisionTreeClassifier
+
     return {
         "Decision Tree": DecisionTreeClassifier(random_state=seed),
         "BPNN": Pipeline(
@@ -215,6 +216,11 @@ def train(params: Experiment):
     try:
         with database() as cur:
             fields, rows, x = dataset(cur, params, True)
+            import joblib
+            import numpy as np
+            from sklearn.metrics import classification_report, confusion_matrix
+            from sklearn.model_selection import train_test_split
+
             columns = ["coffee_type", *[c["criterion_code"] for c in fields]]
             y = np.array([r["eligibility_label"] for r in rows])
             _, counts = np.unique(y, return_counts=True)
@@ -278,6 +284,8 @@ def train(params: Experiment):
 
 
 def load(row):
+    import joblib
+
     path = (ART / row["model_path"]).resolve()
     ensure(
         path.parent == ART.resolve() and path.is_file(), "Berkas model tidak tersedia."
