@@ -22,4 +22,4 @@ chmod 644 database/schema.sql database/seed_baseline.sql
 python3 deploy/start.py IP_VM
 ```
 
-Ganti `IP_VM` dengan IP privat VM. Periksa `http://IP_VM:3000/revision.txt` dari jaringan VPN. Isinya harus sama dengan SHA commit rilis. Alur SSH memeriksa halaman awal, prediksi publik, dan SHA secara otomatis.
+Ganti `IP_VM` dengan IP privat VM. Jika pengelola VM mewajibkan `sudo` untuk Docker, jalankan `python3 deploy/start.py IP_VM --sudo` di terminal interaktif VM. Opsi ini hanya menjalankan perintah Docker Compose dengan sudo. Periksa `http://IP_VM:3000/revision.txt` dari jaringan VPN. Isinya harus sama dengan SHA commit rilis. Alur SSH memeriksa halaman awal, prediksi publik, dan SHA secara otomatis.

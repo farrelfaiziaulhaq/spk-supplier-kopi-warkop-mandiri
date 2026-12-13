@@ -1,16 +1,24 @@
 """Jalankan di VM Linux setelah ekstraksi rilis. Data tetap di volume Compose."""
 
+import argparse
 import ipaddress
 import json
 import os
 import secrets
 import subprocess
-import sys
 from pathlib import Path
 
 
 def main():
-    ip = ipaddress.IPv4Address(sys.argv[1])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("ip", type=ipaddress.IPv4Address)
+    parser.add_argument(
+        "--sudo",
+        action="store_true",
+        help="Gunakan sudo khusus Docker Compose bila diizinkan pengelola VM",
+    )
+    args = parser.parse_args()
+    ip = args.ip
     if not ip.is_private or ip.is_unspecified or ip.is_loopback:
         raise ValueError("Pilih IP jaringan privat VM")
     os.umask(0o077)
@@ -45,6 +53,11 @@ def main():
     ).returncode:
         compose = ["docker-compose"]
     compose.extend(["--env-file", str(env), "-f", "compose.vpn.yaml"])
+    if args.sudo:
+        # sudo filters VPN_IP. Pass a separate Compose env file, never the secrets on argv.
+        network = here / ".vpn-ip"
+        network.write_text(f"VPN_IP={ip}\n", encoding="ascii")
+        compose = ["sudo", *compose, "--env-file", str(network)]
     subprocess.run([*compose, "config", "--quiet"], check=True)
     subprocess.run(
         [*compose, "up", "--build", "--wait", "--wait-timeout", "320", "-d"], check=True

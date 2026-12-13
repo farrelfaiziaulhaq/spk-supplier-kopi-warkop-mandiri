@@ -12,6 +12,7 @@ FROM node:22-bookworm-slim
 WORKDIR /srv
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 COPY --from=build --chown=node:node /srv/ ./
-COPY deploy/accounts.cjs ./
+COPY --chown=node:node deploy/accounts.cjs ./
 USER node
+RUN node --check accounts.cjs && test -r src/riset-60.csv
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]

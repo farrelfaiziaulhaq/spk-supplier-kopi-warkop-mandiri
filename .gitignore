@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 *.secret
+deploy/.vpn-ip
 
 # Node.js / Next.js
 web/node_modules/
