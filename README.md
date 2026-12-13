@@ -107,7 +107,9 @@ spk-supplier-kopi-warkop-mandiri/
 
 ## Quick Start
 
-**Panduan pengguna bergambar** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi per peran dan halaman 18 untuk demonstrasi penambahan kriteria.
+**Panduan pengguna bergambar v1.1** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.1.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi per peran dan halaman 18 untuk demonstrasi penambahan kriteria.
+
+**Pratinjau aplikasi** · [Login 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp)
 
 **Windows:** setelah clone, klik `demo.cmd` untuk presentasi atau `live.cmd` untuk edit langsung. Gunakan Python 3.12/3.13, Node.js 22/24 + npm dan MySQL Server 8.0. Skrip membuat database privat di port 3317, memasang dependensi dan menjalankan tiga layanan. Buka [aplikasi lokal](http://127.0.0.1:3000) setelah pesan siap. Gunakan akun lokal `admin`, `penilai`, `pimpinan` di `.demo/akun.env`. Tekan Ctrl+C untuk berhenti.
 
