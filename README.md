@@ -109,7 +109,9 @@ spk-supplier-kopi-warkop-mandiri/
 
 **Panduan pengguna bergambar v1.2** · [Baca PDF](docs/Panduan-Pengguna-Warkop-Mandiri-v1.2.pdf) · [Edit di Word](docs/Panduan-Pengguna-Warkop-Mandiri.docx). Lihat halaman 2 untuk daftar isi per peran dan halaman 18 untuk demonstrasi penambahan kriteria.
 
-**Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp)
+**Pratinjau aplikasi** · [Halaman awal 3D](docs/ui/login-3d.webp) · [Beranda](docs/ui/beranda.webp) · [Ponsel](docs/ui/ponsel.webp) · [Beranda ponsel](docs/ui/beranda-ponsel.webp)
+
+**CSV:** masuk sebagai Admin lalu klik **Templat CSV** di Beranda. Lengkapi setiap baris dengan penawaran dan hasil pemeriksaan nyata. Pilih **Impor CSV** untuk membuka formulir unggah. Unduh ulang templat jika kriteria aktif berubah.
 
 Pada **Seleksi Supplier**, klik **Masuk tim**. Untuk memeriksa penawaran tanpa akun, pilih **Prediksi publik**. Gunakan tombol panah atau geser ke slide ketiga untuk membuka **Panduan penilaian**.
 

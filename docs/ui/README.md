@@ -2,7 +2,7 @@
 
 Versi aktif menggunakan Next.js. Jalankan `demo.cmd` atau `live.cmd` di root proyek. Lihat [panduan v1.2](../Panduan-Pengguna-Warkop-Mandiri-v1.2.pdf) dan [peta komponen animasi](../../web/README.md).
 
-[Halaman awal 3D](login-3d.webp) · [Beranda](beranda.webp) · [Ponsel](ponsel.webp)
+[Halaman awal 3D](login-3d.webp) · [Beranda](beranda.webp) · [Ponsel](ponsel.webp) · [Beranda ponsel](beranda-ponsel.webp)
 
 ## Arsip prototipe visual FR-10
 
