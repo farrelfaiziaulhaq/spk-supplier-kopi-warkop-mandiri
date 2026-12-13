@@ -6,7 +6,7 @@ Versi aktif menggunakan Next.js. Jalankan `demo.cmd` atau `live.cmd` di root pro
 
 [Model ML](model-ml.webp) · [Kelengkapan data](kelengkapan-ml.webp) · [Model ML di ponsel](model-ml-ponsel.webp)
 
-[Peringkat otomatis](peringkat.webp) · [Peringkat di ponsel](peringkat-ponsel.webp)
+[Peringkat otomatis](peringkat.webp) · [Peringkat di ponsel](peringkat-ponsel.webp) · [Riset di ponsel](riset-ponsel.webp)
 
 ## Arsip prototipe visual FR-10
 
